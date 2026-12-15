@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SpotBugs + FindSecBugs exclusions. Every entry names its classes and bug pattern and says why it is safe.
+  Listed and reviewed in internal/security/SECURITY_TEST_RESULTS.md.
+  Exclusion ids are shared by bacnet-common, bacnet-client and bacnet-server; each repository keeps the
+  entries that concern its own classes. Adding, widening or removing an entry
+  is an approval gate (see AGENTS.md): add nothing without a justification here.
+-->
+<FindBugsFilter>
+
+    <!--
+      E-01. java.net.InetAddress is immutable (no public mutator). SpotBugs treats every non-final reference type as
+      mutable. Affects the builder fields and the ClientConfig record components that hold the bind and broadcast
+      addresses.
+    -->
+    <Match>
+        <Or>
+            <Class name="com.monindo.protocol.bacnet.client.BACnetClient$Builder"/>
+            <Class name="com.monindo.protocol.bacnet.client.internal.ClientConfig"/>
+        </Or>
+        <Or>
+            <Field name="bindAddress"/>
+            <Field name="broadcastAddress"/>
+        </Or>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+
+</FindBugsFilter>
