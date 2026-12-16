@@ -8,7 +8,7 @@ This page explains what happens between a call such as `readProperty` and the co
    [Device addressing](device-addressing.md)).
 2. It encodes the request. If the request is larger than the maximum APDU of the device, it checks whether it can
    send segments (see below).
-3. It gives the request to the transaction manager of bacnet-common. The manager takes an invoke id and sends the
+3. It gives the request to the transaction manager of bacnet-java-common. The manager takes an invoke id and sends the
    datagram.
 4. The manager waits for the answer, and sends the request again after each APDU timeout, up to the number of
    retries.

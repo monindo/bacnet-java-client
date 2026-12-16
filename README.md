@@ -1,39 +1,39 @@
-# bacnet-client
+# bacnet-java-client
 
-A BACnet **client** library for Java 21 or later. It finds BACnet devices, reads and writes their properties, and
-follows their values and alarms. Its only runtime dependency is bacnet-common (same project, same licence). Licence:
-AGPL-3.0-only (see [LICENSE](LICENSE) and [NOTICE](NOTICE)).
+A BACnet client library for Java. It finds BACnet devices, reads and writes their properties, and follows their
+values, alarms and trend logs over BACnet/IP, BACnet/IPv6 and BACnet/SC. It is part of the
+[Monindo protocol libraries](#monindo-protocol-libraries).
 
-The library has three repositories:
+`com.monindo.protocol:bacnet-client` · Java 21 or later · AGPL-3.0-only · no runtime dependency outside the JDK and
+bacnet-java-common
 
-| Repository | Maven artifact | Content |
-|---|---|---|
-| bacnet-java-common | `com.monindo.protocol:bacnet-common` | values, identifiers, exceptions, enumerations; codecs, transports, transaction state machine; the node that a client and a server share |
-| bacnet-java-client | `com.monindo.protocol:bacnet-client` | the client (`BACnetClient`) |
-| bacnet-java-server | `com.monindo.protocol:bacnet-server` | the server (`BACnetServer`) |
+**Tested against four independent BACnet implementations, in 24 server and network setups:** 779 of 805 tests pass,
+and the other 26 meet a known deviation of the server. See the [compatibility matrix](docs/reference/compatibility.md).
 
-Status: in development, no stable version yet.
+## Good at
 
-## What it does
+- Discovery: Who-Is and I-Am, Who-Has and I-Have, routers and remote networks, a bounded device cache, static
+  bindings.
+- Properties: ReadProperty, ReadPropertyMultiple, WriteProperty and WritePropertyMultiple, with array indexes and
+  write priorities. Batch reads split themselves when an answer does not fit the device.
+- COV: SubscribeCOV, SubscribeCOVProperty and SubscribeCOVPropertyMultiple, with renewal, resubscription after a
+  reconnect and delivery through `java.util.concurrent.Flow` with back-pressure.
+  [Monitoring](docs/how-to/monitor-a-property.md) polls a device that refuses the subscription.
+- Alarms and events, trend logs (ReadRange), files, CreateObject and DeleteObject, device management, time
+  synchronization, and the tables of a BBMD.
+- Networks: BACnet/IP, [BACnet/IPv6](docs/how-to/choose-network-binding.md) and
+  [BACnet/SC](docs/how-to/use-secure-connect.md) (TLS 1.3, mutual authentication, failover hub). Foreign-device
+  registration, also from behind NAT.
+- Segmented requests and answers, retries, and a limit on every queue, cache, buffer and decoder.
 
-- Networks: BACnet/IP (IPv4), [BACnet/IPv6](docs/how-to/choose-network-binding.md) and
-  [BACnet/SC](docs/how-to/use-secure-connect.md). Devices behind a BACnet router are reached through it.
-- Discovery: Who-Is / I-Am (whole network, one remote network or an instance range), Who-Has / I-Have, routers, a
-  bounded device cache, application-registered (static) bindings.
-- Properties: ReadProperty, ReadPropertyMultiple, WriteProperty, WritePropertyMultiple, with array indexes and
-  explicit write priorities (default 16); AddListElement and RemoveListElement.
-- COV: SubscribeCOV, SubscribeCOVProperty and SubscribeCOVPropertyMultiple, confirmed or unconfirmed notifications,
-  renewal at 80 % of the lifetime, resubscription after reconnect, delivery through `java.util.concurrent.Flow` with
-  back-pressure. [Monitoring](docs/how-to/monitor-a-property.md) polls a device that does not accept the subscription.
-- Alarms and events: event notifications, GetEventInformation, GetAlarmSummary, GetEnrollmentSummary, AcknowledgeAlarm.
-- Trend logs (ReadRange), files (AtomicReadFile, AtomicWriteFile), CreateObject and DeleteObject.
-- Device management: DeviceCommunicationControl, ReinitializeDevice, time synchronization, the tables of a BBMD.
-- PrivateTransfer, TextMessage, LifeSafetyOperation, WriteGroup, Who-Am-I, You-Are, audit services and AuthRequest.
-- Typed Java records for the constructed datatypes, and export of a device to an EDE point list.
-- Transactions: invoke-id matching on peer, invoke id and service; retries; segmented requests and answers.
-- Bounds on every queue, cache, buffer and decoder, plus diagnostics events and counters.
+## Good to know
 
-## Example
+- Version 0.x: the API can change before 1.0.
+- The tests use software implementations only. Test the client with your devices before you rely on it.
+- There is no MS/TP data link. The client reaches MS/TP devices through a BACnet router.
+- The client has no default network interface: you choose the bind address.
+
+## Quick start
 
 ```java
 try (BACnetClient client = BACnetClient.builder()
@@ -50,28 +50,65 @@ try (BACnetClient client = BACnetClient.builder()
 }
 ```
 
-Start with the tutorial [Read and write a value](docs/tutorials/first-client.md). The
-[documentation index](docs/README.md) lists every guide and reference page.
+[Read and write a value](docs/tutorials/first-client.md) explains each line.
 
-## Building
+## Documentation
 
-You need JDK 21 or later and Maven 3.9 or later. Install bacnet-common first (`mvn -B install` in
-`../bacnet-java-common`).
+| You want to | Read |
+|---|---|
+| Start from zero | [Read and write a value](docs/tutorials/first-client.md) |
+| Follow a value | [Monitor a value](docs/tutorials/monitor-a-value.md) |
+| Find devices, also on other networks | [Find devices](docs/how-to/find-devices.md) |
+| Use BACnet/SC | [Use Secure Connect](docs/how-to/use-secure-connect.md) |
+| Handle errors and timeouts | [Handle errors](docs/how-to/handle-errors.md) |
+| Check a device or library | [Compatibility](docs/reference/compatibility.md) |
+| See every page | [Documentation](docs/README.md) |
 
-```
+## Tested with
+
+The client was tested on 2026-12-15, in containers on an isolated network, against unmodified third-party projects.
+No physical device was tested.
+
+- Servers: bacnet-stack 1.8.0-rc4 (BACnet/IP with and without segmentation, BACnet/IPv6, BACnet/SC), BACnet4J
+  7.0.0-SNAPSHOT, sme-bacnet-sim 0.8.1 (built on BACpypes3) and @bacnet-js/device 0.8.0.
+- Routers and BBMDs: bacnet-stack, BACpypes3 and BACnet4J, also behind NAT and between BACnet/IPv4 and BACnet/IPv6.
+
+The [compatibility matrix](docs/reference/compatibility.md) gives the result of each area, and each deviation of a
+server.
+
+## Build
+
+You need JDK 21 or later and Maven 3.9 or later. Clone `bacnet-java-common` and `bacnet-java-client` into the same
+parent directory. Build them in that order. In each repository, run:
+
+```bash
 mvn -B install
 ```
 
 ## Security
 
-BACnet/IP has no authentication and no encryption. Run this client only on a segmented building-automation network,
-and restrict the hosts that can reach the BACnet port with a firewall. [Security model](docs/explanation/security-model.md)
-explains what the client protects against and what your deployment must do. The project does not claim IEC 62443
-compliance or certification.
+BACnet/IP and BACnet/IPv6 have no authentication and no encryption. Use BACnet/SC when the network cannot be trusted.
+Otherwise, run the client only on a segmented building-automation network, behind a firewall.
+[Security model](docs/explanation/security-model.md) explains what the client protects against and what your
+deployment must do. The project does not claim IEC 62443 compliance or certification.
 
-To report a vulnerability, read [SECURITY.md](SECURITY.md).
+To report a vulnerability, read [SECURITY.md](SECURITY.md). To report a bug or ask for a feature, read
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Documentation
+## Monindo protocol libraries
 
-[docs/README.md](docs/README.md) lists every page. To build the project, report a bug or ask for a
-feature, read [CONTRIBUTING.md](CONTRIBUTING.md).
+Monindo publishes open-source Java libraries for building and industrial automation protocols. They share one
+design: Java 21 or later, no third-party runtime dependency in the core libraries, network writes refused by a server
+until the application allows them, and tests against independent third-party implementations.
+
+| Protocol | Shared layer | Client | Server | Other |
+|---|---|---|---|---|
+| BACnet | [bacnet-java-common](https://github.com/monindo/bacnet-java-common) | [bacnet-java-client](https://github.com/monindo/bacnet-java-client) | [bacnet-java-server](https://github.com/monindo/bacnet-java-server) | |
+| EtherNet/IP and CIP | [ethip-java-common](https://github.com/monindo/ethip-java-common) | [ethip-java-client](https://github.com/monindo/ethip-java-client) | [ethip-java-server](https://github.com/monindo/ethip-java-server) | |
+| Modbus | [modbus-java-common](https://github.com/monindo/modbus-java-common) | [modbus-java-client](https://github.com/monindo/modbus-java-client) | [modbus-java-server](https://github.com/monindo/modbus-java-server) | [modbus-java-serial](https://github.com/monindo/modbus-java-serial) (serial ports) |
+
+## Licence
+
+AGPL-3.0-only. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+BACnet is a registered trademark of ASHRAE. This project is not affiliated with or endorsed by ASHRAE.

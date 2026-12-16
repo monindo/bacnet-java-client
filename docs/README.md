@@ -1,4 +1,4 @@
-# bacnet-client documentation
+# bacnet-java-client documentation
 
 Start with [Tutorial: read and write a value](tutorials/first-client.md). Use the how-to guides for a task, the
 reference pages for exact names and defaults, and the explanation pages to understand the design.
@@ -41,6 +41,7 @@ reference pages for exact names and defaults, and the explanation pages to under
 | Reference | [reference/diagnostic-events.md](reference/diagnostic-events.md) | event kinds, severity, security relevance |
 | Reference | [reference/statistics.md](reference/statistics.md) | `StatisticsSnapshot` fields |
 | Reference | [reference/secure-connect-settings.md](reference/secure-connect-settings.md) | `SecureConnect` settings |
+| Reference | [reference/compatibility.md](reference/compatibility.md) | third-party servers tested, results by area |
 | Explanation | [explanation/architecture-and-threads.md](explanation/architecture-and-threads.md) | layers, threads, ownership |
 | Explanation | [explanation/requests-and-transactions.md](explanation/requests-and-transactions.md) | matching, timing, queues, breaker, segmentation |
 | Explanation | [explanation/device-addressing.md](explanation/device-addressing.md) | cache, static bindings, other networks |

@@ -1,7 +1,7 @@
 # Architecture
 
-bacnet-client is the BACnet/IP client. It runs on bacnet-common's codecs, transport and transaction state machine
-(see `bacnet-java-common/docs/bacnet/architecture.md`, which also lists the modules and their exports).
+bacnet-java-client is the BACnet/IP client. It runs on bacnet-java-common's codecs, transport and transaction state
+machine (see `bacnet-java-common/docs/bacnet/architecture.md`, which also lists the modules and their exports).
 
 ## Layers
 
@@ -12,7 +12,7 @@ application ──► BACnetClient (API)                         com.monindo.pro
                DefaultBACnetClient  DeviceCache  CovManager  HotPublisher/BoundedSubscription
                    │                                         com.monindo.protocol.bacnet.client.internal internal
                    ▼
-               bacnet-common: BACnetNode (receive path, TransactionManager), codecs, UdpTransport, Diagnostics
+               bacnet-java-common: BACnetNode (receive path, TransactionManager), codecs, UdpTransport, Diagnostics
 ```
 
 Only `com.monindo.protocol.bacnet.client` is exported by `module-info.java`; the module requires the common module
@@ -22,7 +22,7 @@ requires anything else.
 ## Receive path
 
 The client runs on a `BACnetNode`, its own or one [shared with a server](../how-to/share-a-node.md). The node reads and
-decodes datagrams (own-address drop, size cap, BVLC, NPDU and APDU checks: see bacnet-common) and hands the client:
+decodes datagrams (own-address drop, size cap, BVLC, NPDU and APDU checks: see bacnet-java-common) and hands the client:
 
 - on a node that is not a BBMD, BBMD functions get the non-BBMD NAK (rate-limited); network-layer messages and NPDUs for a remote network are
   ignored;
@@ -34,13 +34,14 @@ The receive thread never runs application code: future completions, Flow signals
 the callback executor. When it refuses work, `CallbackDispatcher` moves completions, `onSubscribe`, `onError` and
 `onComplete` to one fallback thread, and `BoundedSubscription` drops and counts the due items. The fallback queue
 accepts every completion; new operations are refused from 1000 waiting tasks. The client also hops off the thread on
-which bacnet-common completes a transaction or a BBMD request, because bacnet-common completes on its own thread when
-the executor refuses. Any `DecodeException` drops the datagram and raises `MALFORMED_DATAGRAM`. A last-resort catch
-of `RuntimeException` keeps the thread alive (reported as "unexpected …"); the fuzz test asserts it is never reached.
+which bacnet-java-common completes a transaction or a BBMD request, because bacnet-java-common completes on its own
+thread when the executor refuses. Any `DecodeException` drops the datagram and raises `MALFORMED_DATAGRAM`. A
+last-resort catch of `RuntimeException` keeps the thread alive (reported as "unexpected …"); the fuzz test asserts it
+is never reached.
 
 ## Transactions
 
-The client's requests go through bacnet-common's `TransactionManager` (matching on peer, invoke id and service;
+The client's requests go through bacnet-java-common's `TransactionManager` (matching on peer, invoke id and service;
 retries; breaker; segmentation reassembly; segmented requests to devices that announce they receive them), with
 bounds taken from `ClientLimits`.
 

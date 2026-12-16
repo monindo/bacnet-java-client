@@ -1,6 +1,6 @@
 # BACnet/SC settings reference
 
-Type `com.monindo.protocol.bacnet.SecureConnect` (module bacnet-common). Give it to
+Type `com.monindo.protocol.bacnet.SecureConnect` (module bacnet-java-common). Give it to
 `BACnetClient.Builder.secureConnect(...)`. It replaces `bindAddress(...)` and `bindAllInterfaces()`.
 
 Make it with `SecureConnect.builder(URI primaryHub, UUID deviceUuid)`, then `build()`. A value outside the range

@@ -11,7 +11,7 @@ Time: about 20 minutes.
 You need:
 
 - JDK 21 or later and Maven 3.9 or later.
-- bacnet-common and bacnet-client in your local Maven repository. To install them, run `mvn -B install` in
+- bacnet-java-common and bacnet-java-client in your local Maven repository. To install them, run `mvn -B install` in
   `../bacnet-java-common`, then in this repository.
 - A BACnet/IP device on the same IPv4 subnet as your computer. The device must have an Analog Value object that
   accepts writes to Present_Value. A simulator in a lab is the best choice.
@@ -22,7 +22,7 @@ You need:
 
 ## Step 1: Add the dependency
 
-Add bacnet-client to the `pom.xml` of your project. Replace `VERSION` with the version in the `pom.xml` of this
+Add the client to the `pom.xml` of your project. Replace `VERSION` with the version in the `pom.xml` of this
 repository:
 
 ```xml
@@ -39,7 +39,7 @@ If your project uses Java modules, add this line to your `module-info.java`:
 requires com.monindo.protocol.bacnet.client;
 ```
 
-This module also gives you the bacnet-common types (values, identifiers, exceptions).
+This module also gives you the bacnet-java-common types (values, identifiers, exceptions).
 
 ## Step 2: Make the client
 

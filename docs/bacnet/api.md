@@ -2,9 +2,9 @@
 
 The client API is in `com.monindo.protocol.bacnet.client` (`BACnetClient`, `ClientLimits`, `CovOptions`,
 `CovNotification`, `DiscoveredDevice`, `StatisticsSnapshot`…); the values, identifiers, exceptions and diagnostics
-types it uses come from bacnet-common (`com.monindo.protocol.bacnet`, `com.monindo.protocol.bacnet.diagnostics`), which
-the client module requires transitively. The code below is compiled by `DocExamplesTest`, so it stays in step with
-the API.
+types it uses come from bacnet-java-common (`com.monindo.protocol.bacnet`, `com.monindo.protocol.bacnet.diagnostics`),
+which the client module requires transitively. The code below is compiled by `DocExamplesTest`, so it stays in step
+with the API.
 
 ## Lifecycle
 
@@ -83,7 +83,7 @@ try {
 }
 ```
 
-- `CommunicationState` and `ReinitializedState` come from bacnet-common (the server reports the same values).
+- `CommunicationState` and `ReinitializedState` come from bacnet-java-common (the server reports the same values).
 - The duration is 1..65535 whole minutes, or `null` for "until enabled again"; it must be `null` with `ENABLED`.
   `DISABLED` is deprecated from protocol revision 20: a newer device refuses it.
 - A wrong password fails the stage with `BACnetErrorException` (security / password-failure). Neither the password
@@ -99,8 +99,8 @@ try {
 
 ## Trend data, files, objects, alarms and events
 
-All are confirmed services sent only when the application calls them; codecs in bacnet-common
-(bacnet-common codecs), value types in its exported package.
+All are confirmed services sent only when the application calls them; codecs in bacnet-java-common
+(bacnet-java-common codecs), value types in its exported package.
 
 - `readRange(device, object, property, range)`: `RangeSpec.all()`, `ByPosition(index, count)`,
   `BySequenceNumber(seq, count)` or `ByTime(date, time, count)`; `count` is -32768..32767, not 0 (negative reads

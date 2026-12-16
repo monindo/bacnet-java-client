@@ -11,10 +11,10 @@ The client has a small public API and an internal implementation:
   records and options of the API.
 - `com.monindo.protocol.bacnet.client.internal` holds the implementation: the device cache, the COV manager and the
   Flow publishers. The module system hides it.
-- bacnet-common supplies the rest: the value types, the codecs, the BACnet/IP and BACnet/SC transports, and the
+- bacnet-java-common supplies the rest: the value types, the codecs, the BACnet/IP and BACnet/SC transports, and the
   transaction state machine. The client module requires it transitively, so your code sees its public types.
 
-The library has no runtime dependency other than bacnet-common and the JDK: no logging framework, no Netty, no
+The library has no runtime dependency other than bacnet-java-common and the JDK: no logging framework, no Netty, no
 Spring. This keeps the attack surface and the update work small. To use a framework, wrap the client in your
 application (see [Spring Boot integration](../bacnet/spring-boot-integration.md)).
 

@@ -1,6 +1,6 @@
 # Value types reference
 
-The client uses the types of the package `com.monindo.protocol.bacnet` (module bacnet-common). This page lists the
+The client uses the types of the package `com.monindo.protocol.bacnet` (module bacnet-java-common). This page lists the
 types that appear in the client API. All of them are immutable; arrays are copied in and out.
 
 ## Identifiers

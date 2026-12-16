@@ -101,4 +101,4 @@ client.readProperty(device, schedule, PropertyReference.of(PropertyIdentifier.PR
 ```
 
 `writeProperty` takes the datatype and the Java value in the same way. For more about typed values, see
-the typed values page of bacnet-common.
+the typed values page of bacnet-java-common.

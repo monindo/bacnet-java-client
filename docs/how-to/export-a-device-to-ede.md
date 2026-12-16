@@ -1,7 +1,7 @@
 # How to export a device to an EDE file
 
 Use `EdeCollector` to read the objects of a device as EDE (Engineering Data Exchange) points. Then use `Ede` of
-bacnet-common to write them.
+bacnet-java-common to write them.
 
 **The column layout of this library is not verified against the BIG-EU EDE specification. The file may not
 interoperate with other tools.** Check it with the other tool before you rely on it.
@@ -28,7 +28,7 @@ try (Writer out = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
 ```
 
 The names and descriptions come from the device. `Ede.write` protects the person who opens the file in a
-spreadsheet program; see the how-to guide for EDE files of bacnet-common.
+spreadsheet program; see the how-to guide for EDE files of bacnet-java-common.
 
 ## What the columns hold
 
