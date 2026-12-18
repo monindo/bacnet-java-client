@@ -5,9 +5,14 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Every resource bound of a client. Defaults suit a
- * SCADA poller on one BACnet/IP network. Immutable; use
- * {@link #builder()}.
+ * The limits of a {@link BACnetClient}: queues, buffers, decoders, rates and the size of operations. Each limit
+ * has a default that suits a supervisor that polls one BACnet/IP network; change one only for a known reason. A
+ * client on a {@link com.monindo.protocol.bacnet.node.BACnetNode BACnetNode} takes the limits of its transactions and
+ * decoders from {@link com.monindo.protocol.bacnet.node.NodeLimits NodeLimits}.
+ *
+ * {@snippet class=JavadocSnippetsTest region=client-limits}
+ *
+ * <p>Instances are immutable and thread-safe.
  */
 public final class ClientLimits {
 
@@ -75,168 +80,298 @@ public final class ClientLimits {
         this.maxMonitors = b.maxMonitors;
     }
 
-    /** The defaults. */
+    /**
+     * The default limits.
+     *
+     * @return the limits with all defaults
+     */
     public static ClientLimits defaults() {
         return builder().build();
     }
 
+    /**
+     * Makes a builder, with all defaults.
+     *
+     * @return a new builder
+     */
     public static Builder builder() {
         return new Builder();
     }
 
-    /** Largest APDU this client accepts in a response (announced in every request): 1476 on BACnet/IP. */
+    /**
+     * The largest APDU that the client accepts in an answer, in octets. The client gives it in each request.
+     *
+     * @return 50, 128, 206, 480, 1024 or 1476; default 1476
+     */
     public int maxApduLengthAccepted() {
         return maxApduLengthAccepted;
     }
 
     /**
-     * Most segments accepted in one segmented response (with the APDU size it caps reassembly memory), and most
-     * segments of one segmented request.
+     * The largest number of segments of one segmented answer, and of one segmented request. With the APDU size, it
+     * limits the memory that reassembles an answer.
+     *
+     * @return 2, 4, 8, 16, 32 or 64; default 64
      */
     public int maxSegmentsAccepted() {
         return maxSegmentsAccepted;
     }
 
-    /** Largest window this client accepts when receiving segments (1..127). */
+    /**
+     * The largest window that the client accepts when it receives segments: the number of segments that the sender
+     * sends before it waits for an acknowledgment.
+     *
+     * @return 1 to 127; default 16
+     */
     public int windowSize() {
         return windowSize;
     }
 
-    /** Confirmed requests outstanding per device at once; more wait in the device's queue. */
+    /**
+     * The largest number of confirmed requests to one device that wait for an answer at the same time. The other
+     * requests wait in the queue of the device.
+     *
+     * @return 1 to 255; default 8
+     */
     public int maxInFlightPerDevice() {
         return maxInFlightPerDevice;
     }
 
-    /** Requests waiting per device; beyond it a request fails at once with {@link com.monindo.protocol.bacnet.BACnetOverloadException BACnetOverloadException}. */
+    /**
+     * The largest number of requests in the queue of one device. When the queue is full, a request fails at once with a
+     * {@link com.monindo.protocol.bacnet.BACnetOverloadException BACnetOverloadException}.
+     *
+     * @return 0 to 100000; default 64
+     */
     public int maxQueuedPerDevice() {
         return maxQueuedPerDevice;
     }
 
-    /** Confirmed requests outstanding over all devices. */
+    /**
+     * The largest number of confirmed requests, to all devices, that wait for an answer at the same time.
+     *
+     * @return 1 to 100000; default 512
+     */
     public int maxInFlightTotal() {
         return maxInFlightTotal;
     }
 
     /**
-     * Requests waiting over all devices; beyond it a request that would have to wait fails at once with
-     * {@link com.monindo.protocol.bacnet.BACnetOverloadException BACnetOverloadException}. Default 4096.
+     * The largest number of requests in the queues of all devices. When they are full, a request that must wait fails
+     * at once with a {@link com.monindo.protocol.bacnet.BACnetOverloadException BACnetOverloadException}.
+     *
+     * @return 0 to 1000000; 0 means that no request waits; default 4096
      */
     public int maxQueuedTotal() {
         return maxQueuedTotal;
     }
 
-    /** Deepest nesting of opening tags accepted in a decoded value. */
+    /**
+     * The deepest nesting of constructed values that the client decodes.
+     *
+     * @return 1 to 255; default 32
+     */
     public int maxNestingDepth() {
         return maxNestingDepth;
     }
 
-    /** Most values (primitives and constructed) decoded from one APDU. */
+    /**
+     * The largest number of values, primitive and constructed, that the client decodes from one APDU.
+     *
+     * @return 1 to 1000000; default 10000
+     */
     public int maxDecodedValues() {
         return maxDecodedValues;
     }
 
-    /** Most devices kept in the discovery cache. */
+    /**
+     * The largest number of devices in the address cache.
+     *
+     * @return 1 to 1000000; default 10000
+     */
     public int maxDeviceCacheEntries() {
         return maxDeviceCacheEntries;
     }
 
-    /** I-Am messages processed per second; the excess is dropped and counted. */
+    /**
+     * The largest number of I-Am messages that the client processes in one second. The client drops and counts the
+     * others.
+     *
+     * @return 1 to 1000000; default 200
+     */
     public int maxIAmPerSecond() {
         return maxIAmPerSecond;
     }
 
     /**
-     * Event notifications (confirmed and unconfirmed) processed per second while the application listens to them; the
-     * excess is dropped unanswered and counted.
+     * The largest number of event notifications, confirmed and unconfirmed, that the client processes in one second
+     * while the application listens to them. The client drops and counts the others, without an answer.
+     *
+     * @return 1 to 1000000; default 100
      */
     public int maxEventNotificationsPerSecond() {
         return maxEventNotificationsPerSecond;
     }
 
-    /** COV subscriptions held at once. */
+    /**
+     * The largest number of COV subscriptions at the same time.
+     *
+     * @return 0 to 1000000; default 1000
+     */
     public int maxCovSubscriptions() {
         return maxCovSubscriptions;
     }
 
-    /** COV subscriptions held at once with one device. */
+    /**
+     * The largest number of COV subscriptions with one device at the same time.
+     *
+     * @return 0 to 1000000; default 64
+     */
     public int maxCovSubscriptionsPerDevice() {
         return maxCovSubscriptionsPerDevice;
     }
 
-    /** Items buffered per Flow subscriber before {@link #overflowPolicy()} applies. */
+    /**
+     * The number of items in the buffer of one Flow subscriber. When the buffer is full, the {@link #overflowPolicy()}
+     * applies.
+     *
+     * @return 1 to 1000000; default 256
+     */
     public int notificationBufferSize() {
         return notificationBufferSize;
     }
 
+    /**
+     * What the client does when the buffer of a Flow subscriber is full.
+     *
+     * @return the policy; default {@link OverflowPolicy#DROP_OLDEST}
+     */
     public OverflowPolicy overflowPolicy() {
         return overflowPolicy;
     }
 
-    /** Discovery and Who-Has collections running at once. */
+    /**
+     * The largest number of discoveries and Who-Has collections that run at the same time.
+     *
+     * @return 1 to 10000; default 16
+     */
     public int maxConcurrentDiscoveries() {
         return maxConcurrentDiscoveries;
     }
 
-    /** Devices being located by Who-Is at once. */
+    /**
+     * The largest number of devices whose address the client looks for with a Who-Is at the same time.
+     *
+     * @return 1 to 1000000; default 256
+     */
     public int maxPendingResolutions() {
         return maxPendingResolutions;
     }
 
-    /** Subscribers of the discovered-devices publisher. */
+    /**
+     * The largest number of subscribers of the publisher of discovered devices.
+     *
+     * @return 1 to 10000; default 64
+     */
     public int maxPublisherSubscribers() {
         return maxPublisherSubscribers;
     }
 
-    /** Consecutive timeouts after which a device is skipped for {@link #breakerOpenDuration()}; 0 disables it. */
+    /**
+     * The number of timeouts in a row after which the client skips a device for {@link #breakerOpenDuration()}.
+     *
+     * @return 0 to 1000; 0 never skips a device; default 5
+     */
     public int breakerThreshold() {
         return breakerThreshold;
     }
 
+    /**
+     * How long the client skips a device after {@link #breakerThreshold()} timeouts in a row.
+     *
+     * @return more than 0, up to 1 h; default 30 s
+     */
     public Duration breakerOpenDuration() {
         return breakerOpenDuration;
     }
 
-    /** Diagnostic events emitted per second and per kind; the excess is counted, not delivered. */
+    /**
+     * The largest number of diagnostic events of one kind in one second. The client counts the others, and does not
+     * deliver them.
+     *
+     * @return 1 to 1000000; default 100
+     */
     public int maxDiagnosticEventsPerSecond() {
         return maxDiagnosticEventsPerSecond;
     }
 
-    /** Most elements of an Object_List that {@code readObjectList} accepts. */
+    /**
+     * The largest number of elements of an Object_List that {@link
+     * BACnetClient#readObjectList(com.monindo.protocol.bacnet.DeviceIdentifier) readObjectList} accepts.
+     *
+     * @return 1 to 1000000; default 10000
+     */
     public int maxObjectListSize() {
         return maxObjectListSize;
     }
 
-    /** Most properties of one {@code readBatch}. */
+    /**
+     * The largest number of properties of one {@link
+     * BACnetClient#readBatch(com.monindo.protocol.bacnet.DeviceIdentifier, java.util.List) readBatch}.
+     *
+     * @return 1 to 1000000; default 10000
+     */
     public int maxBatchReferences() {
         return maxBatchReferences;
     }
 
-    /** Properties that {@code readBatch} asks for in one request. */
+    /**
+     * The number of properties that {@code readBatch} asks for in one request.
+     *
+     * @return 1 to 1000; default 20
+     */
     public int propertiesPerRequest() {
         return propertiesPerRequest;
     }
 
-    /** Requests that one batch or object list read has running at once. */
+    /**
+     * The largest number of requests that one {@code readBatch} or {@code readObjectList} runs at the same time.
+     *
+     * @return 1 to 255; default 2
+     */
     public int maxConcurrentBatchChunks() {
         return maxConcurrentBatchChunks;
     }
 
-    /** {@code readObjectList} and {@code readBatch} operations running at once. */
+    /**
+     * The largest number of {@code readObjectList} and {@code readBatch} operations that run at the same time.
+     *
+     * @return 1 to 10000; default 64
+     */
     public int maxConcurrentHelperOperations() {
         return maxConcurrentHelperOperations;
     }
 
-    /** Subscribers of {@code monitor} publishers at once. */
+    /**
+     * The largest number of subscribers of {@code monitor} publishers at the same time.
+     *
+     * @return 0 to 1000000; default 1000
+     */
     public int maxMonitors() {
         return maxMonitors;
     }
 
-    /** Reassembly bound in octets: segments × APDU size. */
+    /**
+     * The largest segmented answer that the client reassembles, in octets: {@link #maxSegmentsAccepted()} ×
+     * {@link #maxApduLengthAccepted()}.
+     *
+     * @return the number of octets
+     */
     public int maxReassemblyLength() {
         return Math.multiplyExact(maxSegmentsAccepted, maxApduLengthAccepted);
     }
 
-    /** Builder of {@link ClientLimits}. Every setter validates its argument. */
+    /** The builder of {@link ClientLimits}. Each method checks its argument. A builder is not thread-safe. */
     public static final class Builder {
         private int maxApduLengthAccepted = 1476;
         private int maxSegmentsAccepted = 64;
@@ -270,6 +405,14 @@ public final class ClientLimits {
         private Builder() {
         }
 
+        /**
+         * Sets the largest APDU that the client accepts in an answer, in octets. The client gives it in each request.
+         * Default 1476.
+         *
+         * @param octets 50, 128, 206, 480, 1024 or 1476
+         * @return this builder
+         * @throws IllegalArgumentException if {@code octets} is out of range
+         */
         public Builder maxApduLengthAccepted(int octets) {
             if (!APDU_SIZES.contains(octets)) {
                 throw new IllegalArgumentException("max APDU length must be one of " + APDU_SIZES);
@@ -278,6 +421,14 @@ public final class ClientLimits {
             return this;
         }
 
+        /**
+         * Sets the largest number of segments of one segmented answer, and of one segmented request. With the APDU
+         * size, it limits the memory that reassembles an answer. Default 64.
+         *
+         * @param segments 2, 4, 8, 16, 32 or 64
+         * @return this builder
+         * @throws IllegalArgumentException if {@code segments} is out of range
+         */
         public Builder maxSegmentsAccepted(int segments) {
             if (!SEGMENT_COUNTS.contains(segments)) {
                 throw new IllegalArgumentException("max segments must be one of " + SEGMENT_COUNTS);
@@ -286,97 +437,243 @@ public final class ClientLimits {
             return this;
         }
 
+        /**
+         * Sets the largest window that the client accepts when it receives segments: the number of segments that the
+         * sender sends before it waits for an acknowledgment. Default 16.
+         *
+         * @param size 1 to 127
+         * @return this builder
+         * @throws IllegalArgumentException if {@code size} is out of range
+         */
         public Builder windowSize(int size) {
             this.windowSize = range(size, 1, 127, "window size");
             return this;
         }
 
+        /**
+         * Sets the largest number of confirmed requests to one device that wait for an answer at the same time. The
+         * other requests wait in the queue of the device. Default 8.
+         *
+         * @param n 1 to 255
+         * @return this builder
+         * @throws IllegalArgumentException if {@code n} is out of range
+         */
         public Builder maxInFlightPerDevice(int n) {
             this.maxInFlightPerDevice = range(n, 1, 255, "in-flight per device");
             return this;
         }
 
+        /**
+         * Sets the largest number of requests in the queue of one device. When the queue is full, a request fails at
+         * once with a {@link com.monindo.protocol.bacnet.BACnetOverloadException BACnetOverloadException}. Default 64.
+         *
+         * @param n 0 to 100000
+         * @return this builder
+         * @throws IllegalArgumentException if {@code n} is out of range
+         */
         public Builder maxQueuedPerDevice(int n) {
             this.maxQueuedPerDevice = range(n, 0, 100_000, "queued per device");
             return this;
         }
 
+        /**
+         * Sets the largest number of confirmed requests, to all devices, that wait for an answer at the same time.
+         * Default 512.
+         *
+         * @param n 1 to 100000
+         * @return this builder
+         * @throws IllegalArgumentException if {@code n} is out of range
+         */
         public Builder maxInFlightTotal(int n) {
             this.maxInFlightTotal = range(n, 1, 100_000, "in-flight total");
             return this;
         }
 
-        /** Requests waiting over all devices, 0 to 1000000; 0 means that no request waits. Default 4096. */
+        /**
+         * Sets the largest number of requests in the queues of all devices. When they are full, a request that must
+         * wait fails at once with a {@link com.monindo.protocol.bacnet.BACnetOverloadException
+         * BACnetOverloadException}. Default 4096.
+         *
+         * @param n 0 to 1000000; 0 means that no request waits
+         * @return this builder
+         * @throws IllegalArgumentException if {@code n} is out of range
+         */
         public Builder maxQueuedTotal(int n) {
             this.maxQueuedTotal = range(n, 0, 1_000_000, "queued total");
             return this;
         }
 
+        /**
+         * Sets the deepest nesting of constructed values that the client decodes. Default 32.
+         *
+         * @param n 1 to 255
+         * @return this builder
+         * @throws IllegalArgumentException if {@code n} is out of range
+         */
         public Builder maxNestingDepth(int n) {
             this.maxNestingDepth = range(n, 1, 255, "nesting depth");
             return this;
         }
 
+        /**
+         * Sets the largest number of values, primitive and constructed, that the client decodes from one APDU. Default
+         * 10000.
+         *
+         * @param n 1 to 1000000
+         * @return this builder
+         * @throws IllegalArgumentException if {@code n} is out of range
+         */
         public Builder maxDecodedValues(int n) {
             this.maxDecodedValues = range(n, 1, 1_000_000, "decoded values");
             return this;
         }
 
+        /**
+         * Sets the largest number of devices in the address cache. Default 10000.
+         *
+         * @param n 1 to 1000000
+         * @return this builder
+         * @throws IllegalArgumentException if {@code n} is out of range
+         */
         public Builder maxDeviceCacheEntries(int n) {
             this.maxDeviceCacheEntries = range(n, 1, 1_000_000, "device cache entries");
             return this;
         }
 
+        /**
+         * Sets the largest number of I-Am messages that the client processes in one second. The client drops and counts
+         * the others. Default 200.
+         *
+         * @param n 1 to 1000000
+         * @return this builder
+         * @throws IllegalArgumentException if {@code n} is out of range
+         */
         public Builder maxIAmPerSecond(int n) {
             this.maxIAmPerSecond = range(n, 1, 1_000_000, "I-Am per second");
             return this;
         }
 
+        /**
+         * Sets the largest number of event notifications, confirmed and unconfirmed, that the client processes in one
+         * second while the application listens to them. The client drops and counts the others, without an answer.
+         * Default 100.
+         *
+         * @param n 1 to 1000000
+         * @return this builder
+         * @throws IllegalArgumentException if {@code n} is out of range
+         */
         public Builder maxEventNotificationsPerSecond(int n) {
             this.maxEventNotificationsPerSecond = range(n, 1, 1_000_000, "event notifications per second");
             return this;
         }
 
+        /**
+         * Sets the largest number of COV subscriptions at the same time. Default 1000.
+         *
+         * @param n 0 to 1000000
+         * @return this builder
+         * @throws IllegalArgumentException if {@code n} is out of range
+         */
         public Builder maxCovSubscriptions(int n) {
             this.maxCovSubscriptions = range(n, 0, 1_000_000, "COV subscriptions");
             return this;
         }
 
+        /**
+         * Sets the largest number of COV subscriptions with one device at the same time. Default 64.
+         *
+         * @param n 0 to 1000000
+         * @return this builder
+         * @throws IllegalArgumentException if {@code n} is out of range
+         */
         public Builder maxCovSubscriptionsPerDevice(int n) {
             this.maxCovSubscriptionsPerDevice = range(n, 0, 1_000_000, "COV subscriptions per device");
             return this;
         }
 
+        /**
+         * Sets the number of items in the buffer of one Flow subscriber. When the buffer is full, the {@link
+         * #overflowPolicy()} applies. Default 256.
+         *
+         * @param n 1 to 1000000
+         * @return this builder
+         * @throws IllegalArgumentException if {@code n} is out of range
+         */
         public Builder notificationBufferSize(int n) {
             this.notificationBufferSize = range(n, 1, 1_000_000, "notification buffer");
             return this;
         }
 
+        /**
+         * Sets what the client does when the buffer of a Flow subscriber is full. Default
+         * {@link OverflowPolicy#DROP_OLDEST}.
+         *
+         * @param policy the policy
+         * @return this builder
+         */
         public Builder overflowPolicy(OverflowPolicy policy) {
             this.overflowPolicy = Objects.requireNonNull(policy, "policy");
             return this;
         }
 
+        /**
+         * Sets the largest number of discoveries and Who-Has collections that run at the same time. Default 16.
+         *
+         * @param n 1 to 10000
+         * @return this builder
+         * @throws IllegalArgumentException if {@code n} is out of range
+         */
         public Builder maxConcurrentDiscoveries(int n) {
             this.maxConcurrentDiscoveries = range(n, 1, 10_000, "concurrent discoveries");
             return this;
         }
 
+        /**
+         * Sets the largest number of devices whose address the client looks for with a Who-Is at the same time. Default
+         * 256.
+         *
+         * @param n 1 to 1000000
+         * @return this builder
+         * @throws IllegalArgumentException if {@code n} is out of range
+         */
         public Builder maxPendingResolutions(int n) {
             this.maxPendingResolutions = range(n, 1, 1_000_000, "pending resolutions");
             return this;
         }
 
+        /**
+         * Sets the largest number of subscribers of the publisher of discovered devices. Default 64.
+         *
+         * @param n 1 to 10000
+         * @return this builder
+         * @throws IllegalArgumentException if {@code n} is out of range
+         */
         public Builder maxPublisherSubscribers(int n) {
             this.maxPublisherSubscribers = range(n, 1, 10_000, "publisher subscribers");
             return this;
         }
 
+        /**
+         * Sets the number of timeouts in a row after which the client skips a device for {@link
+         * #breakerOpenDuration()}. Default 5.
+         *
+         * @param n 0 to 1000; 0 never skips a device
+         * @return this builder
+         * @throws IllegalArgumentException if {@code n} is out of range
+         */
         public Builder breakerThreshold(int n) {
             this.breakerThreshold = range(n, 0, 1_000, "breaker threshold");
             return this;
         }
 
+        /**
+         * Sets how long the client skips a device after {@link ClientLimits#breakerThreshold()} timeouts in a row.
+         * Default 30 s.
+         *
+         * @param d more than 0, up to 1 h
+         * @return this builder
+         * @throws IllegalArgumentException if {@code d} is out of range
+         */
         public Builder breakerOpenDuration(Duration d) {
             Objects.requireNonNull(d, "duration");
             if (d.isNegative() || d.isZero() || d.compareTo(Duration.ofHours(1)) > 0) {
@@ -386,41 +683,102 @@ public final class ClientLimits {
             return this;
         }
 
+        /**
+         * Sets the largest number of diagnostic events of one kind in one second. The client counts the others, and
+         * does not deliver them. Default 100.
+         *
+         * @param n 1 to 1000000
+         * @return this builder
+         * @throws IllegalArgumentException if {@code n} is out of range
+         */
         public Builder maxDiagnosticEventsPerSecond(int n) {
             this.maxDiagnosticEventsPerSecond = range(n, 1, 1_000_000, "diagnostic events per second");
             return this;
         }
 
+        /**
+         * Sets the largest number of elements of an Object_List that {@link
+         * BACnetClient#readObjectList(com.monindo.protocol.bacnet.DeviceIdentifier) readObjectList} accepts. Default
+         * 10000.
+         *
+         * @param n 1 to 1000000
+         * @return this builder
+         * @throws IllegalArgumentException if {@code n} is out of range
+         */
         public Builder maxObjectListSize(int n) {
             this.maxObjectListSize = range(n, 1, 1_000_000, "object list size");
             return this;
         }
 
+        /**
+         * Sets the largest number of properties of one {@link
+         * BACnetClient#readBatch(com.monindo.protocol.bacnet.DeviceIdentifier, java.util.List) readBatch}. Default
+         * 10000.
+         *
+         * @param n 1 to 1000000
+         * @return this builder
+         * @throws IllegalArgumentException if {@code n} is out of range
+         */
         public Builder maxBatchReferences(int n) {
             this.maxBatchReferences = range(n, 1, 1_000_000, "batch references");
             return this;
         }
 
+        /**
+         * Sets the number of properties that {@code readBatch} asks for in one request. Default 20.
+         *
+         * @param n 1 to 1000
+         * @return this builder
+         * @throws IllegalArgumentException if {@code n} is out of range
+         */
         public Builder propertiesPerRequest(int n) {
             this.propertiesPerRequest = range(n, 1, 1_000, "properties per request");
             return this;
         }
 
+        /**
+         * Sets the largest number of requests that one {@code readBatch} or {@code readObjectList} runs at the same
+         * time. Default 2.
+         *
+         * @param n 1 to 255
+         * @return this builder
+         * @throws IllegalArgumentException if {@code n} is out of range
+         */
         public Builder maxConcurrentBatchChunks(int n) {
             this.maxConcurrentBatchChunks = range(n, 1, 255, "concurrent batch chunks");
             return this;
         }
 
+        /**
+         * Sets the largest number of {@code readObjectList} and {@code readBatch} operations that run at the same time.
+         * Default 64.
+         *
+         * @param n 1 to 10000
+         * @return this builder
+         * @throws IllegalArgumentException if {@code n} is out of range
+         */
         public Builder maxConcurrentHelperOperations(int n) {
             this.maxConcurrentHelperOperations = range(n, 1, 10_000, "concurrent helper operations");
             return this;
         }
 
+        /**
+         * Sets the largest number of subscribers of {@code monitor} publishers at the same time. Default 1000.
+         *
+         * @param n 0 to 1000000
+         * @return this builder
+         * @throws IllegalArgumentException if {@code n} is out of range
+         */
         public Builder maxMonitors(int n) {
             this.maxMonitors = range(n, 0, 1_000_000, "monitors");
             return this;
         }
 
+        /**
+         * Makes the limits.
+         *
+         * @return the limits
+         */
         public ClientLimits build() {
             return new ClientLimits(this);
         }

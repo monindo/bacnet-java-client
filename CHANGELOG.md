@@ -1,0 +1,57 @@
+# Changelog
+
+The changes in each released version of this library, the most recent first. Each version also has a release page on
+GitHub, with how to get the files and how to verify them.
+
+## 0.1.3 - 2026-12-18
+
+- New builder setting `anomalyReports(boolean)`, off by default. The client logs one line for each frame that it
+  cannot decode, and for each answer that does not belong to its request.
+- Each report has a link to the issue form of this repository. The client sends nothing. With `node(..)`, set it on
+  the node: the client builder refuses it.
+- When an answer does not decode, the message of the `BACnetProtocolException` ends with the id of its report. The
+  detail of the diagnostic event also does.
+- When the client knows the device, the report holds its device instance, vendor number, maximum APDU and
+  segmentation.
+- Security: a report holds the frame without passwords, keys, most string contents and IP addresses. A report of an
+  exception in a decoder has no issue link: send it privately.
+- New page `docs/how-to/report-a-protocol-anomaly.md` and new issue form "Protocol anomaly".
+- A client on a node that routes to a virtual network, without a server, receives the `ROUTING_DISCARD` events of
+  that node.
+- The API documentation gives the lifecycle, defaults, ranges, failures and threads of each public type. Its examples
+  are tested. It links to the API documentation of bacnet-common.
+- The README and the first tutorial show the dependency from Maven Central, for Maven and Gradle.
+- The build checks the API documentation. A broken link, tag or example fails the build.
+- New file `CHANGELOG.md` with the changes of each version. The README links to it.
+
+## 0.1.2 - 2026-12-16
+
+- No change to the code.
+- First release on Maven Central.
+- Security: each file on Maven Central has a PGP signature, and the jars have a build provenance.
+- The pom has the URL of this repository and the developer.
+- New GitHub workflow `central` (`.github/workflows/central.yml`). It builds and tests each published release.
+
+## 0.1.1 - 2026-12-16
+
+- No change to the code.
+- New page `docs/reference/compatibility.md`: the third-party BACnet servers that the client was tested against, by
+  service area and by network setup. 805 tests: 779 pass, 26 meet a known deviation of the server, none fail.
+- `LICENSE` contains only the AGPL-3.0 text, so that GitHub identifies the licence. The copyright line stays in
+  `NOTICE`.
+- The jars that you build contain `LICENSE` and `NOTICE` in `META-INF`.
+- The README has a new structure and links to the other Monindo protocol libraries.
+- The documentation names the repositories (`bacnet-java-common`, `bacnet-java-client`, `bacnet-java-server`). The Maven
+  coordinates do not change.
+
+## 0.1.0 - 2026-12-15
+
+- First public release.
+- BACnet/IP (IPv4), BACnet/IPv6 and BACnet/SC. Devices behind a BACnet router are reached through it.
+- Discovery of devices, objects and routers.
+- Read and write of properties, one or many at a time, with array indexes and write priorities.
+- COV subscriptions with renewal and back-pressure, and polling for devices that refuse the subscription.
+- Alarms and events, trend logs, files, object creation and deletion.
+- Device control, time synchronization and management of BBMD tables.
+- Export of a device to an EDE point list.
+- Security: every queue, cache, buffer and decoder has a limit.

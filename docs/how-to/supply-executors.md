@@ -14,6 +14,7 @@ ExecutorService callbacks = Executors.newFixedThreadPool(4);
 BACnetClient client = BACnetClient.builder()
         .bindAddress(InetAddress.getByName("192.168.10.5"))
         .callbackExecutor(callbacks)
+        .anomalyReports(true)
         .build();
 ```
 
@@ -33,6 +34,7 @@ ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(
 BACnetClient client = BACnetClient.builder()
         .bindAddress(InetAddress.getByName("192.168.10.5"))
         .scheduler(scheduler)
+        .anomalyReports(true)
         .build();
 ```
 

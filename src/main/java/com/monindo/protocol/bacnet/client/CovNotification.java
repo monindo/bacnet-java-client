@@ -21,6 +21,12 @@ import java.util.Objects;
 public record CovNotification(DeviceIdentifier device, ObjectIdentifier object, Duration timeRemaining,
                               List<PropertyValue> values, boolean confirmed) {
 
+    /**
+     * Checks the components, and copies the values.
+     *
+     * @throws NullPointerException if {@code device}, {@code object}, {@code timeRemaining}, {@code values} or a value
+     *                              is {@code null}
+     */
     public CovNotification {
         Objects.requireNonNull(device, "device");
         Objects.requireNonNull(object, "object");

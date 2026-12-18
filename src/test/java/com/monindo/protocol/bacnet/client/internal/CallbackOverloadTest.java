@@ -321,6 +321,11 @@ class CallbackOverloadTest {
         assertThat(sub.subscribed.await(5, TimeUnit.SECONDS)).isTrue();
         assertThat(eventually(() -> !device.subscribeRequests.isEmpty())).isTrue();
         long pid = device.subscribeRequests.get(0)[0];
+        // The "subscribed" event goes through the same small executor: a notification sent while it runs could be
+        // refused and dropped. Wait until the subscription is established and the executor is idle.
+        assertThat(eventually(() -> events.stream().anyMatch(e -> e.kind() == DiagnosticEvent.Kind.COV_SUBSCRIPTION
+                && e.detail().startsWith("subscribed")) && callbacks.getActiveCount() == 0
+                && callbacks.getQueue().isEmpty())).isTrue();
         notify(pid, 1f);
         assertThat(sub.items.poll(5, TimeUnit.SECONDS)).isNotNull();
 

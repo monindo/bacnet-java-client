@@ -10,6 +10,7 @@ BACnetClient client = BACnetClient.builder()
         .bindAddress(InetAddress.getByName("192.168.10.5"))
         .device(1234, "operator workstation")
         .vendor(999, "Example")
+        .anomalyReports(true)
         .build();
 client.connect();
 ```
@@ -29,6 +30,7 @@ BACnetNode node = BACnetNode.builder()
         .bindAddress(InetAddress.getByName("192.168.10.5"))
         .device(1234, "gateway")
         .vendor(999, "Example")
+        .anomalyReports(true)
         .build();
 BACnetClient client = BACnetClient.builder()
         .node(node)

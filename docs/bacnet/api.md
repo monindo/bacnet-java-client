@@ -11,6 +11,7 @@ with the API.
 ```java
 BACnetClient client = BACnetClient.builder()
         .bindAddress(InetAddress.getByName("192.168.10.5"))
+        .anomalyReports(true)
         .build();                 // state NEW: no socket yet
 client.connect();                 // CONNECTED: binds UDP 47808 on that interface
 client.disconnect();              // DISCONNECTED: socket closed, pending requests fail with BACnetClosedException

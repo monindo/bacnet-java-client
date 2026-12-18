@@ -28,6 +28,7 @@ reference pages for exact names and defaults, and the explanation pages to under
 | How-to | [how-to/handle-errors.md](how-to/handle-errors.md) | exceptions, timeouts, cancellation, circuit breaker |
 | How-to | [how-to/tune-limits.md](how-to/tune-limits.md) | `ClientLimits` for an installation |
 | How-to | [how-to/monitor-the-client.md](how-to/monitor-the-client.md) | diagnostic events, statistics |
+| How-to | [how-to/report-a-protocol-anomaly.md](how-to/report-a-protocol-anomaly.md) | log anomaly reports, send one to the maintainers |
 | How-to | [how-to/supply-executors.md](how-to/supply-executors.md) | callback executor, scheduler, thread factory |
 | How-to | [how-to/manage-a-bbmd.md](how-to/manage-a-bbmd.md) | read the tables of a BBMD, remove a foreign device |
 | How-to | [how-to/find-routers-and-remote-devices.md](how-to/find-routers-and-remote-devices.md) | list routers, search one network, ask for the network number |

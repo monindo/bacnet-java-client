@@ -56,6 +56,8 @@ public final class EdeCollector {
      * in batches, one batch after the other, within the limits of {@code readBatch}. Cancelling the result cancels
      * the running read.
      *
+     * @param client    the client that reads
+     * @param device    the device
      * @param maxPoints most objects to accept, at least 1; a longer Object_List fails with
      *                  {@link BACnetOverloadException} and nothing more is read
      * @return the points; put them into an {@link com.monindo.protocol.bacnet.ede.EdeDocument} of layout version 4,

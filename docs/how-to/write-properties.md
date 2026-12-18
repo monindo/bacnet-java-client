@@ -32,6 +32,7 @@ The default is 16. To change it for all writes of a client:
 BACnetClient client = BACnetClient.builder()
         .bindAddress(InetAddress.getByName("192.168.10.5"))
         .defaultWritePriority(Priority.of(14))
+        .anomalyReports(true)
         .build();
 ```
 

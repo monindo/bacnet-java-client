@@ -25,5 +25,5 @@ public record ClientConfig(InetAddress bindAddress, int port, InetAddress broadc
                            Priority defaultWritePriority, ClientLimits limits, Executor callbackExecutor,
                            ScheduledExecutorService scheduler, ThreadFactory threadFactory,
                            DiagnosticListener diagnosticListener, SecureConnect secureConnect, DeviceIdentity identity,
-                           BACnetNode node, boolean acceptNonStandardWriteGroup) {
+                           BACnetNode node, boolean acceptNonStandardWriteGroup, boolean anomalyReports) {
 }

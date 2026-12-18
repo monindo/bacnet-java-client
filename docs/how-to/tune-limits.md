@@ -20,6 +20,7 @@ ClientLimits limits = ClientLimits.builder()
 BACnetClient client = BACnetClient.builder()
         .bindAddress(InetAddress.getByName("192.168.10.5"))
         .limits(limits)
+        .anomalyReports(true)
         .build();
 ```
 

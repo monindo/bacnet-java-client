@@ -26,6 +26,8 @@ public final class Blocking {
      * <p>Never call this from a callback of the client (a stage action, {@code onNext}, a diagnostic listener): the
      * callback executor has few threads, and the awaited result may need one of them.
      *
+     * @param <T>     the type of the result
+     * @param stage   the stage of an operation of the client
      * @param timeout longest wait, positive
      * @return the result of the stage
      * @throws BACnetException        the failure of the operation, or {@link BACnetTimeoutException} (with 0 attempts)

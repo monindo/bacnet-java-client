@@ -31,6 +31,7 @@ public class MonitorValue {
     public static void main(String[] args) throws Exception {
         try (BACnetClient client = BACnetClient.builder()
                 .bindAddress(InetAddress.getByName("192.168.10.5"))
+                .anomalyReports(true)
                 .build()) {
             client.connect();
             DeviceIdentifier device = DeviceIdentifier.of(1001);

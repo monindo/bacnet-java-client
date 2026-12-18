@@ -17,6 +17,7 @@ class BacnetConfiguration {
                 .retries(p.retries())
                 .callbackExecutor(applicationTaskExecutor)            // application-owned: not shut down by close()
                 .diagnosticListener(event -> log(event))               // bridge to SLF4J / Micrometer here
+                .anomalyReports(true)
                 .build();
         client.connect();
         return client;

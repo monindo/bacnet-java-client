@@ -41,6 +41,12 @@ public record EventNotification(BACnetAddress source, boolean confirmed, long pr
                                 String messageText, NotifyType notifyType, Boolean ackRequired,
                                 EventState fromState, EventState toState, List<BACnetValue> eventValues) {
 
+    /**
+     * Checks the components, and copies the event values; {@code null} event values become an empty list.
+     *
+     * @throws NullPointerException     if a component that is not optional is {@code null}
+     * @throws IllegalArgumentException if {@code priority} is out of range
+     */
     public EventNotification {
         Objects.requireNonNull(source, "source");
         Objects.requireNonNull(initiatingDevice, "initiatingDevice");

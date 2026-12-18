@@ -13,6 +13,7 @@ BACnetClient client = BACnetClient.builder()
             System.out.println(event.time() + " " + event.kind() + " " + event.kind().severity()
                     + " " + event.optionalPeer().map(Object::toString).orElse("-") + " " + event.detail());
         })
+        .anomalyReports(true)
         .build();
 ```
 

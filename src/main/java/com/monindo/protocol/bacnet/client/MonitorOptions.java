@@ -4,8 +4,10 @@ import java.time.Duration;
 import java.util.Objects;
 
 /**
- * How {@link BACnetClient#monitor} watches a value: with a COV subscription when the device accepts it, else by
- * polling. Immutable: each method returns a new instance.
+ * How {@link BACnetClient#monitor BACnetClient.monitor} follows a value: with a COV subscription if the device
+ * accepts it, else with reads at intervals. Instances are immutable: each method returns new options.
+ *
+ * {@snippet class=JavadocSnippetsTest region=monitor}
  */
 public final class MonitorOptions {
 
@@ -26,12 +28,22 @@ public final class MonitorOptions {
         this.pollOnly = pollOnly;
     }
 
-    /** Poll interval of 10 s, unconfirmed COV notifications, COV lifetime of 5 minutes. */
+    /**
+     * The default options: COV, with unconfirmed notifications and a lifetime of 5 minutes; else reads every 10 s.
+     *
+     * @return the default options
+     */
     public static MonitorOptions defaults() {
         return new MonitorOptions(DEFAULT_POLL_INTERVAL, CovOptions.defaults(), false);
     }
 
-    /** Time between two reads when the value is polled, 1 s to 1 day. */
+    /**
+     * Sets the time between two reads, when the client reads the value at intervals.
+     *
+     * @param interval the time, from {@link #MIN_POLL_INTERVAL} to {@link #MAX_POLL_INTERVAL}
+     * @return new options, with this interval
+     * @throws IllegalArgumentException if the time is out of range
+     */
     public MonitorOptions pollInterval(Duration interval) {
         Objects.requireNonNull(interval, "interval");
         if (interval.compareTo(MIN_POLL_INTERVAL) < 0 || interval.compareTo(MAX_POLL_INTERVAL) > 0) {
@@ -42,26 +54,48 @@ public final class MonitorOptions {
     }
 
     /**
-     * The COV subscription: confirmed or unconfirmed, lifetime, and COV increment. An increment needs
-     * {@link CovOptions#property}, which must then be the monitored property.
+     * Sets the options of the COV subscription: confirmed or unconfirmed, the lifetime, and the COV increment. An
+     * increment needs {@link CovOptions#property(PropertyReference)}, which must then be the monitored property.
+     *
+     * @param options the options of the subscription
+     * @return new options, with these COV options
      */
     public MonitorOptions cov(CovOptions options) {
         return new MonitorOptions(pollInterval, Objects.requireNonNull(options, "options"), pollOnly);
     }
 
-    /** No COV subscription: poll only. */
+    /**
+     * Reads the value at intervals, without a COV subscription.
+     *
+     * @return new options, without COV
+     */
     public MonitorOptions pollOnly() {
         return new MonitorOptions(pollInterval, cov, true);
     }
 
+    /**
+     * The time between two reads.
+     *
+     * @return the time; default {@link #DEFAULT_POLL_INTERVAL}
+     */
     public Duration pollInterval() {
         return pollInterval;
     }
 
+    /**
+     * The options of the COV subscription.
+     *
+     * @return the options; default {@link CovOptions#defaults()}
+     */
     public CovOptions cov() {
         return cov;
     }
 
+    /**
+     * Whether the client only reads the value at intervals, without a COV subscription.
+     *
+     * @return {@code true} after {@link #pollOnly()}
+     */
     public boolean isPollOnly() {
         return pollOnly;
     }

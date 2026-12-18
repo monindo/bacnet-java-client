@@ -18,6 +18,11 @@ import java.util.Objects;
  */
 public record ReceivedMessage(BACnetAddress source, boolean confirmed, Object content) {
 
+    /**
+     * Checks the components.
+     *
+     * @throws NullPointerException if {@code source} or {@code content} is {@code null}
+     */
     public ReceivedMessage {
         Objects.requireNonNull(source, "source");
         Objects.requireNonNull(content, "content");

@@ -17,6 +17,11 @@ import java.util.Objects;
 public record ObjectLocation(DeviceIdentifier device, ObjectIdentifier object, String objectName,
                              BACnetAddress address) {
 
+    /**
+     * Checks the components.
+     *
+     * @throws NullPointerException if {@code device}, {@code object} or {@code address} is {@code null}
+     */
     public ObjectLocation {
         Objects.requireNonNull(device, "device");
         Objects.requireNonNull(object, "object");

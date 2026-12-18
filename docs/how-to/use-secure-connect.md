@@ -22,6 +22,7 @@ SecureConnect sc = SecureConnect.builder(URI.create("wss://hub.site3.example:444
         .build();
 BACnetClient client = BACnetClient.builder()
         .secureConnect(sc)
+        .anomalyReports(true)
         .build();
 client.connect();
 ```

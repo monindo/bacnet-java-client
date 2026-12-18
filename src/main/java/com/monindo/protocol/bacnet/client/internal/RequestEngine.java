@@ -20,6 +20,7 @@ import com.monindo.protocol.bacnet.codec.EncodeException;
 import com.monindo.protocol.bacnet.diagnostics.DiagnosticEvent.Kind;
 import com.monindo.protocol.bacnet.node.internal.DefaultBACnetNode;
 import com.monindo.protocol.bacnet.support.Diagnostics;
+import com.monindo.protocol.bacnet.support.FrameRedaction;
 import com.monindo.protocol.bacnet.transport.Link;
 import com.monindo.protocol.bacnet.tsm.Frames;
 import com.monindo.protocol.bacnet.tsm.TransactionManager;
@@ -302,7 +303,9 @@ final class RequestEngine {
                     result.complete(value);
                 } catch (DecodeException e) {
                     stats.failures.increment();
-                    result.completeExceptionally(new BACnetProtocolException("malformed answer: " + e.getMessage()));
+                    result.completeExceptionally(new BACnetProtocolException(node.reportedParameters(
+                            Kind.MALFORMED_DATAGRAM, binding.address(), "malformed answer: " + e.getMessage(),
+                            FrameRedaction.ServicePdu.COMPLEX_ACK, service, ack.parameters())));
                 } catch (BACnetException e) {
                     stats.failures.increment();
                     result.completeExceptionally(e);

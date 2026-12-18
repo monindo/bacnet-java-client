@@ -22,6 +22,7 @@
 | `scheduler(ScheduledExecutorService)` | one library daemon thread | not shut down by `close()` when supplied |
 | `threadFactory(ThreadFactory)` | daemon threads named `bacnet-<n>` | used for the receive thread and library executors |
 | `diagnosticListener(DiagnosticListener)` | `System.Logger` | |
+| `anomalyReports(boolean)` | `false` | log a [report of each protocol anomaly](../how-to/report-a-protocol-anomaly.md); a node setting: refused with `node(..)` |
 
 ## Limits (`ClientLimits.builder()`)
 

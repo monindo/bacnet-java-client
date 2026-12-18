@@ -12,7 +12,7 @@ Exception messages never hold peer octets or secrets.
 | `BACnetTimeoutException` | no answer after all retries | `attempts()` |
 | `BACnetDeviceNotFoundException` | no I-Am for the device within the resolve timeout | `device()` |
 | `BACnetOverloadException` | a client bound was reached: per-device queue, total queue, subscription limits, publisher subscribers, concurrent discoveries, pending resolutions, open circuit breaker, buffer full with `OverflowPolicy.FAIL` | |
-| `BACnetProtocolException` | the answer is malformed or does not match the request; the request does not fit in the maximum APDU of the device and cannot be segmented | |
+| `BACnetProtocolException` | the answer is malformed or does not match the request; the request does not fit in the maximum APDU of the device and cannot be segmented | with `anomalyReports(true)`, the message of a malformed answer ends with the id of its [anomaly report](../how-to/report-a-protocol-anomaly.md) |
 | `BACnetTransportException` | the socket failed or cannot bind; BACnet/SC credentials or hub unusable | |
 | `BACnetClosedException` | the client is not connected, or was disconnected while the request was pending | |
 

@@ -63,6 +63,7 @@ BACnetClient client = BACnetClient.builder()
         .retries(2)                             // 0 .. 10, default 3
         .segmentTimeout(Duration.ofSeconds(2))  // default: the APDU timeout
         .resolveTimeout(Duration.ofSeconds(3))  // default 3 s
+        .anomalyReports(true)
         .build();
 ```
 

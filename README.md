@@ -1,5 +1,9 @@
 # bacnet-java-client
 
+[![Maven Central](https://img.shields.io/maven-central/v/com.monindo.protocol/bacnet-client?label=Maven%20Central)](https://central.sonatype.com/artifact/com.monindo.protocol/bacnet-client)
+[![Licence](https://img.shields.io/github/license/monindo/bacnet-java-client)](LICENSE)
+[![Java 21](https://img.shields.io/badge/Java-21%2B-orange)](https://openjdk.org/projects/jdk/21/)
+
 A BACnet client library for Java. It finds BACnet devices, reads and writes their properties, and follows their
 values, alarms and trend logs over BACnet/IP, BACnet/IPv6 and BACnet/SC. It is part of the
 [Monindo protocol libraries](#monindo-protocol-libraries).
@@ -33,11 +37,32 @@ and the other 26 meet a known deviation of the server. See the [compatibility ma
 - There is no MS/TP data link. The client reaches MS/TP devices through a BACnet router.
 - The client has no default network interface: you choose the bind address.
 
+## Add the dependency
+
+Maven Central has the library. Add it to the `pom.xml` of your project:
+
+```xml
+<dependency>
+    <groupId>com.monindo.protocol</groupId>
+    <artifactId>bacnet-client</artifactId>
+    <version>0.1.3</version>
+</dependency>
+```
+
+With Gradle:
+
+```kotlin
+implementation("com.monindo.protocol:bacnet-client:0.1.3")
+```
+
+The client brings bacnet-common with it.
+
 ## Quick start
 
 ```java
 try (BACnetClient client = BACnetClient.builder()
         .bindAddress(InetAddress.getByName("192.168.10.5"))   // no default: choose the interface
+        .anomalyReports(true)
         .build()) {
     client.connect();
     List<DiscoveredDevice> devices = client.discover(Duration.ofSeconds(2)).toCompletableFuture().join();
@@ -63,6 +88,7 @@ try (BACnetClient client = BACnetClient.builder()
 | Handle errors and timeouts | [Handle errors](docs/how-to/handle-errors.md) |
 | Check a device or library | [Compatibility](docs/reference/compatibility.md) |
 | See every page | [Documentation](docs/README.md) |
+| See what changed in each version | [Changelog](CHANGELOG.md) |
 
 ## Tested with
 
@@ -78,8 +104,8 @@ server.
 
 ## Build
 
-You need JDK 21 or later and Maven 3.9 or later. Clone `bacnet-java-common` and `bacnet-java-client` into the same
-parent directory. Build them in that order. In each repository, run:
+To build the library from the sources, you need JDK 21 or later and Maven 3.9 or later. Clone `bacnet-java-common`
+and `bacnet-java-client` into the same parent directory. Build them in that order. In each repository, run:
 
 ```bash
 mvn -B install

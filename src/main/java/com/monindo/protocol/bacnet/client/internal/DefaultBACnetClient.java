@@ -21,6 +21,7 @@ import com.monindo.protocol.bacnet.ForeignDeviceEntry;
 import com.monindo.protocol.bacnet.BroadcastDistributionEntry;
 import com.monindo.protocol.bacnet.apdu.CovCodec;
 import com.monindo.protocol.bacnet.apdu.DiscoveryCodec;
+import com.monindo.protocol.bacnet.support.AnomalyReports;
 import com.monindo.protocol.bacnet.support.Diagnostics;
 import com.monindo.protocol.bacnet.support.RateLimiter;
 
@@ -156,6 +157,13 @@ public final class DefaultBACnetClient implements BACnetClient {
                 config.diagnosticListener(), stats.eventsSuppressed::increment, stats.listenerFailures::increment,
                 limits.maxDiagnosticEventsPerSecond());
         this.cache = new DeviceCache(limits.maxDeviceCacheEntries(), config.deviceCacheTtl());
+        diagnostics.reporter(node::reported);
+        AnomalyReports anomalies = node.anomalyReports();
+        if (anomalies != null) {
+            DeviceCache devices = cache;
+            anomalies.library("bacnet-client", DefaultBACnetClient.class);
+            anomalies.identities(peer -> identity(devices, peer));
+        }
         this.iAmLimiter = new RateLimiter(limits.maxIAmPerSecond());
         BoundedSubscription.Hooks hooks = new BoundedSubscription.Hooks() {
             @Override
@@ -225,7 +233,20 @@ public final class DefaultBACnetClient implements BACnetClient {
                 NodeSettings.literal(c.broadcastAddress()),
                 c.broadcastPort(), c.secureConnect(), c.identity(), c.apduTimeout(), c.retries(), c.segmentTimeout(),
                 tsmLimits(l), REPLIES_PER_SECOND, l.maxIAmPerSecond(), l.maxDiagnosticEventsPerSecond(),
-                c.callbackExecutor(), c.scheduler(), c.threadFactory(), c.diagnosticListener(), "bacnet-"));
+                c.callbackExecutor(), c.scheduler(), c.threadFactory(), c.diagnosticListener(), "bacnet-",
+                c.anomalyReports()));
+    }
+
+    /** What the device cache knows of the device at {@code peer}, for an anomaly report. */
+    static AnomalyReports.PeerIdentity identity(DeviceCache cache, BACnetAddress peer) {
+        return cache.byAddress(peer).map(d -> new AnomalyReports.PeerIdentity(d.device().instance(), d.vendorId(),
+                d.maxApduLength(), switch (d.segmentation()) {
+                    case BOTH -> "both";
+                    case TRANSMIT -> "transmit";
+                    case RECEIVE -> "receive";
+                    case NONE -> "none";
+                    case UNKNOWN -> null;
+                }, -1, null, null, null, null)).orElse(null);
     }
 
     // ---- lifecycle ----------------------------------------------------------------------------------------------
@@ -298,6 +319,8 @@ public final class DefaultBACnetClient implements BACnetClient {
         messages.publisher().complete();
         if (ownsNode) {
             node.close();
+        } else if (node.anomalyReports() != null) {
+            node.anomalyReports().identities(peer -> null); // the cache of a closed client is not kept
         }
     }
 

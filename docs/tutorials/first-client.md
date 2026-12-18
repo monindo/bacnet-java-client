@@ -11,8 +11,6 @@ Time: about 20 minutes.
 You need:
 
 - JDK 21 or later and Maven 3.9 or later.
-- bacnet-java-common and bacnet-java-client in your local Maven repository. To install them, run `mvn -B install` in
-  `../bacnet-java-common`, then in this repository.
 - A BACnet/IP device on the same IPv4 subnet as your computer. The device must have an Analog Value object that
   accepts writes to Present_Value. A simulator in a lab is the best choice.
 - The IPv4 address of your computer on the BACnet network, for example `192.168.10.5`.
@@ -22,14 +20,13 @@ You need:
 
 ## Step 1: Add the dependency
 
-Add the client to the `pom.xml` of your project. Replace `VERSION` with the version in the `pom.xml` of this
-repository:
+Add the client to the `pom.xml` of your project. Maven gets it from Maven Central:
 
 ```xml
 <dependency>
     <groupId>com.monindo.protocol</groupId>
     <artifactId>bacnet-client</artifactId>
-    <version>VERSION</version>
+    <version>0.1.3</version>
 </dependency>
 ```
 
@@ -53,6 +50,7 @@ public class FirstClient {
     public static void main(String[] args) throws Exception {
         try (BACnetClient client = BACnetClient.builder()
                 .bindAddress(InetAddress.getByName("192.168.10.5"))
+                .anomalyReports(true)
                 .build()) {
             System.out.println("State: " + client.getState());
         }

@@ -10,6 +10,7 @@ Use this when the host has one interface on the BACnet network.
 ```java
 BACnetClient client = BACnetClient.builder()
         .bindAddress(InetAddress.getByName("192.168.10.5"))
+        .anomalyReports(true)
         .build();
 ```
 
@@ -25,6 +26,7 @@ Use this when the BACnet network runs on IPv6. Bind to your IPv6 address.
 BACnetClient client = BACnetClient.builder()
         .bindAddress(InetAddress.getByName("fd00:10::5"))
         .multicastGroup(InetAddress.getByName("ff05::bac0"))   // only if the network does not use ff02::bac0
+        .anomalyReports(true)
         .build();
 ```
 
@@ -39,6 +41,7 @@ Use this when the host reaches BACnet devices through several interfaces.
 BACnetClient client = BACnetClient.builder()
         .bindAllInterfaces()
         .broadcastAddress(InetAddress.getByName("192.168.10.255"))
+        .anomalyReports(true)
         .build();
 ```
 

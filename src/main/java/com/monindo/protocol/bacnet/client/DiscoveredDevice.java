@@ -20,6 +20,13 @@ import java.util.Objects;
 public record DiscoveredDevice(DeviceIdentifier device, BACnetAddress address, int maxApduLength,
                                Segmentation segmentation, int vendorId, Instant lastSeen) {
 
+    /**
+     * Checks the components.
+     *
+     * @throws NullPointerException     if {@code device}, {@code address}, {@code segmentation} or {@code lastSeen} is
+     *                                  {@code null}
+     * @throws IllegalArgumentException if {@code maxApduLength} is less than 50
+     */
     public DiscoveredDevice {
         Objects.requireNonNull(device, "device");
         Objects.requireNonNull(address, "address");

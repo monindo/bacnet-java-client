@@ -1,5 +1,6 @@
 package com.monindo.protocol.bacnet.client.internal;
 
+import com.monindo.protocol.bacnet.BACnetAddress;
 import com.monindo.protocol.bacnet.DeviceIdentifier;
 import com.monindo.protocol.bacnet.client.DiscoveredDevice;
 import java.time.Duration;
@@ -99,6 +100,20 @@ final class DeviceCache {
             return Optional.empty();
         }
         return Optional.of(e.device());
+    }
+
+    /**
+     * The live entry of the device at {@code address}, for an anomaly report. A scan of the bounded cache: called only
+     * for diagnostic events that passed their rate limit.
+     */
+    synchronized Optional<DiscoveredDevice> byAddress(BACnetAddress address) {
+        long now = System.nanoTime();
+        for (Entry e : entries.values()) {
+            if (e.device().address().equals(address) && (e.isStatic() || now - e.seenNanos() <= ttlNanos)) {
+                return Optional.of(e.device());
+            }
+        }
+        return Optional.empty();
     }
 
     /** Removes expired discovered entries. */
