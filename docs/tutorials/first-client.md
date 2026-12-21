@@ -20,13 +20,24 @@ You need:
 
 ## Step 1: Add the dependency
 
-Add the client to the `pom.xml` of your project. Maven gets it from Maven Central:
+Add the Maven repository of Monindo to the `pom.xml` of your project:
+
+```xml
+<repositories>
+    <repository>
+        <id>monindo</id>
+        <url>https://maven.monindo.com</url>
+    </repository>
+</repositories>
+```
+
+Then add the client:
 
 ```xml
 <dependency>
     <groupId>com.monindo.protocol</groupId>
     <artifactId>bacnet-client</artifactId>
-    <version>0.1.3</version>
+    <version>0.1.4</version>
 </dependency>
 ```
 

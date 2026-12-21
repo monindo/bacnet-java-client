@@ -19,7 +19,7 @@ a [`BACnetException`](exceptions.md). Arguments out of range throw `IllegalArgum
 | `CovOptions` | class | options of a COV subscription |
 | `CovNotification` | record | one COV notification |
 | `Blocking` | class | wait for a stage with a time limit |
-| `EdeCollector` | class | EDE data points of a device |
+| `EdeCollector` | class | The EDE set of a device |
 | `MonitorOptions` | class | options of `monitor` |
 | `ValueUpdate` | record | one update of `monitor` |
 | `EventNotification` | record | one event notification |
@@ -81,7 +81,7 @@ any state --close()--> CLOSED
 | `readObjectList(device)` | `CompletionStage<List<ObjectIdentifier>>` | ReadProperty of `Object_List`, element by element when the whole list is too large; order kept, duplicates removed; at most `maxObjectListSize` elements |
 | `readBatch(device, List<ReadAccessSpecification>)` | `CompletionStage<List<PropertyResult>>` | several ReadPropertyMultiple or ReadProperty requests; one result for each property, in request order; all or nothing; not `ALL`, `REQUIRED`, `OPTIONAL`; at most `maxBatchReferences` properties |
 | `monitor(device, object, PropertyReference, MonitorOptions)` | `Flow.Publisher<ValueUpdate>` | cold: COV for each subscriber, polling when COV is refused; see below |
-| `EdeCollector.collect(client, device, maxPoints)` | `CompletionStage<List<EdePoint>>` | static; `readObjectList`, then `readBatch` for 32 objects at a time; more than `maxPoints` objects fails with `BACnetOverloadException`; read-only; the EDE column layout is not verified against the BIG-EU specification ([how-to](../how-to/export-a-device-to-ede.md)) |
+| `EdeCollector.collect(client, device, maxPoints)` | `CompletionStage<EdeSet>` | static; `readObjectList`, then `readBatch` for 32 objects at a time (ReadProperty when the device has no ReadPropertyMultiple); one point per object, with state texts, units and object types; more than `maxPoints` objects fails with `BACnetOverloadException`; read-only, never subscribes ([how-to](../how-to/export-a-device-to-ede.md)) |
 
 `readObjectList` and `readBatch` share the bound `maxConcurrentHelperOperations`. Each call runs at most
 `maxConcurrentBatchChunks` requests at a time. These operations make several requests, so they can take much longer

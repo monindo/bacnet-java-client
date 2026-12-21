@@ -33,7 +33,7 @@
  *         {@link com.monindo.protocol.bacnet.client.ClientState}</th>
  *         <td>the counters and the state of a client</td></tr>
  *     <tr><th scope="row">{@link com.monindo.protocol.bacnet.client.EdeCollector}</th>
- *         <td>makes an EDE point list from what a device answers</td></tr>
+ *         <td>makes the EDE set of a device (layout 2.3) from what the device answers</td></tr>
  *   </tbody>
  * </table>
  */

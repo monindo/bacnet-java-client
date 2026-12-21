@@ -286,12 +286,16 @@ class ClientServicesTest {
         confirmedFromDevice(3, ServiceChoice.CONFIRMED_PRIVATE_TRANSFER,
                 encode(PrivateTransfer.TYPE, new PrivateTransfer(999, 1, Optional.empty())));
         assertThat(answer()).isInstanceOf(Apdu.ComplexAck.class);
+        // The ack goes out before the subscriber gets the message: wait for each one, do not clear the queue.
+        assertThat(messages.items.poll(3, TimeUnit.SECONDS).content())
+                .isEqualTo(new PrivateTransfer(999, 1, Optional.empty()));
         confirmedFromDevice(4, ServiceChoice.CONFIRMED_AUDIT_NOTIFICATION,
                 encode(AuditNotificationRequest.TYPE, new AuditNotificationRequest(List.of())));
         assertThat(answer()).isInstanceOf(Apdu.SimpleAck.class);
+        assertThat(messages.items.poll(3, TimeUnit.SECONDS).content())
+                .isEqualTo(new AuditNotificationRequest(List.of()));
         confirmedFromDevice(5, ServiceChoice.CONFIRMED_TEXT_MESSAGE, new byte[] {0x09, 0x01});
         assertThat(answer()).isInstanceOf(Apdu.Reject.class);
-        messages.items.clear();
 
         WhoAmIRequest who = new WhoAmIRequest(999, text("m"), text("s"));
         device.send(new Apdu.UnconfirmedRequest(ServiceChoice.WHO_AM_I, encode(WhoAmIRequest.TYPE, who)),

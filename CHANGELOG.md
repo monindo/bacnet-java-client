@@ -3,6 +3,30 @@
 The changes in each released version of this library, the most recent first. Each version also has a release page on
 GitHub, with how to get the files and how to verify them.
 
+## 0.1.4 - 2026-12-21
+
+- Breaking: `EdeCollector.collect(..)` now returns a `CompletionStage<EdeSet>`, not a list of points. Write the set
+  with `Ede.writeSet(..)` of bacnet-common.
+- The set has the state texts of the binary and multi-state objects. Objects with the same texts share one row of the
+  state-text file.
+- The set also lists the units and the object types that the points use. Its header has the name of the Device object
+  and the date of the collection.
+- The present-value default now comes from Relinquish_Default, for an object with a Priority_Array.
+- Settable is `Y` for an object with a Priority_Array. It is `N` for the Device object and for an object that is not
+  a value object, such as an input.
+- Supports COV is `N` for every point when the device does not execute SubscribeCOV. An empty settable or supports-COV
+  field means that the device does not tell.
+- Each batch now asks for at most 384 properties (before: 288). Keep `maxBatchReferences` at 384 or more.
+- The how-to `docs/how-to/export-a-device-to-ede.md` now writes the four files of a set, and gives the source of each
+  column.
+- The library is now in the Maven repository https://maven.monindo.com. The README, for Maven and Gradle, and the first
+  tutorial show how to add it.
+- The README links to the API documentation and the SBOM in the Maven repository. The API documentation links to the
+  API documentation of bacnet-common there.
+- The README has a new section "SBOM and signatures", with the fingerprint of the release key.
+- The issue form "Protocol anomaly" also takes a probe report of a device, from the command `bacnet probe`.
+- Security: the GitHub workflow `central` is removed, so GitHub records no build provenance of the jars.
+
 ## 0.1.3 - 2026-12-18
 
 - New builder setting `anomalyReports(boolean)`, off by default. The client logs one line for each frame that it
