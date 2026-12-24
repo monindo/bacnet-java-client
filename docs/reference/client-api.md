@@ -13,7 +13,7 @@ a [`BACnetException`](exceptions.md). Arguments out of range throw `IllegalArgum
 | Type | Kind | Purpose |
 |---|---|---|
 | `BACnetClient` | interface | the client; `AutoCloseable` |
-| `BACnetClient.Builder` | class | makes a client; see [configuration](../bacnet/configuration.md) |
+| `BACnetClient.Builder` | class | makes a client; see [configuration](configuration.md) |
 | `ClientLimits` | class | bounds of queues, caches and rates; built with `ClientLimits.builder()` |
 | `ClientState` | enum | `NEW`, `CONNECTED`, `DISCONNECTED`, `CLOSED` |
 | `CovOptions` | class | options of a COV subscription |

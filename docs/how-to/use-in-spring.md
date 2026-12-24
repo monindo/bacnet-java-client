@@ -1,4 +1,4 @@
-# Spring Boot integration
+# Use the client in a Spring application
 
 The library has no Spring dependency. An application wires it as an ordinary bean; the code below lives in the
 application, not in this repository, and is not compiled by this build.

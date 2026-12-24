@@ -1,4 +1,4 @@
-# How to control and restart devices
+# Control and restart devices
 
 Use this guide to stop or resume the communication of a device (DeviceCommunicationControl) and to restart a device
 (ReinitializeDevice). The library sends these requests only when your application calls them.
@@ -72,4 +72,4 @@ password does not appear in the exception or in a diagnostic event.
 
 ## Related
 
-- [Security model](../explanation/security-model.md#passwords)
+- [Security model](../explanation/security.md#passwords)

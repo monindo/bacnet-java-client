@@ -1,4 +1,4 @@
-# How to handle alarms and events
+# Handle alarms and events
 
 Use this guide to receive event notifications, to list the active alarms of a device, and to acknowledge them.
 
@@ -95,4 +95,4 @@ recipient, event state, event type, priority range and notification class.
 ## Related
 
 - [Client API reference](../reference/client-api.md#alarms-and-events)
-- [Security model](../explanation/security-model.md)
+- [Security model](../explanation/security.md)

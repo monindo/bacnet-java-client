@@ -233,4 +233,22 @@ class ClientInternalsTest {
         p.subscribe(late);
         assertThat(late.signals.get(1)).isInstanceOf(com.monindo.protocol.bacnet.BACnetClosedException.class);
     }
+
+    @Test
+    void aSubscriberThatComesDuringTheCloseGetsTheEnd() throws Exception {
+        HotPublisher<Integer> p = new HotPublisher<>(DISPATCHER, 4, OverflowPolicy.DROP_OLDEST, 1, new Hooks());
+        Recorder r = new Recorder(1);
+        Thread t = new Thread(() -> p.subscribe(r));
+        synchronized (p) {
+            t.start();
+            while (t.getState() != Thread.State.BLOCKED) {
+                Thread.onSpinWait();
+            }
+            p.complete();
+        }
+        t.join(5_000);
+        assertThat(r.signals).hasSize(2);
+        assertThat(r.signals.get(1)).isInstanceOf(com.monindo.protocol.bacnet.BACnetClosedException.class);
+        assertThat(p.subscriberCount()).isZero();
+    }
 }

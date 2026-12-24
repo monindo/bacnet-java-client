@@ -7,9 +7,9 @@ import com.monindo.protocol.bacnet.BACnetClosedException;
 import com.monindo.protocol.bacnet.BACnetProtocolException;
 import com.monindo.protocol.bacnet.BroadcastDistributionEntry;
 import com.monindo.protocol.bacnet.client.BACnetClient;
+import com.monindo.protocol.bacnet.nettest.TestPorts;
 import com.monindo.protocol.bacnet.node.BACnetNode;
 import com.monindo.protocol.bacnet.node.BbmdSettings;
-import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.util.List;
@@ -21,10 +21,7 @@ class BbmdManagementTest {
 
     @Test
     void readsTheTablesAndReportsARefusal() throws Exception {
-        int port;
-        try (DatagramSocket s = new DatagramSocket(0, InetAddress.getLoopbackAddress())) {
-            port = s.getLocalPort();
-        }
+        int port = TestPorts.udp();
         InetSocketAddress at = new InetSocketAddress(InetAddress.getLoopbackAddress(), port);
         BroadcastDistributionEntry own = BroadcastDistributionEntry.unicast(at);
         try (BACnetNode bbmd = BACnetNode.builder().bindAddress(InetAddress.getLoopbackAddress()).port(port)

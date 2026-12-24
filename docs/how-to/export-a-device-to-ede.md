@@ -1,4 +1,4 @@
-# How to export a device to an EDE set
+# Export a device to an EDE set
 
 Use `EdeCollector` to read the objects of a device as an EDE (engineering data exchange) set of layout 2.3. Then use
 `Ede` of bacnet-java-common to write the four files of the set.

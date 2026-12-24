@@ -1,4 +1,4 @@
-# How to read properties
+# Read properties
 
 Use this guide to read one property, one element of an array, or many properties in one request.
 

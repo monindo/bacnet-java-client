@@ -1,4 +1,4 @@
-# How to find and address devices
+# Find and address devices
 
 Use this guide to discover devices, to find objects, and to reach devices that discovery cannot find.
 

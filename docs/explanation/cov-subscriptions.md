@@ -39,9 +39,9 @@ A notification is delivered only when it matches a subscription that this client
 - the address of the subscribed device.
 
 A notification that does not match is dropped, counted in `covNotificationsDropped`, and reported as
-`UNEXPECTED_COV_NOTIFICATION`. This prevents a host on the network from injecting values into your application with
-a forged notification, unless it also knows the process identifier and sends from the address of the device. The
-process identifiers come from a counter that starts at a random value.
+`UNEXPECTED_COV_NOTIFICATION`. So a host on the network cannot put values into your application with a simple forged
+notification. It must also know the process identifier and send from the address of the device. The process
+identifiers come from a counter that starts at a random value.
 
 A confirmed notification is acknowledged by the client; the field `confirmed()` tells you which kind came.
 

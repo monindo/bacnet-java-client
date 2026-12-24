@@ -1,8 +1,8 @@
-# How to report a protocol anomaly
+# Report a protocol anomaly
 
 A protocol anomaly is a frame from a device that the client cannot decode, or an answer that does not belong to its
 request. Either the device or the client is at fault. Use this guide to log these anomalies and to send one to the
-maintainers of the client, so that they can find the cause and fix the client when it is at fault.
+maintainers of the client. They find the cause, and they correct the client when it is at fault.
 
 ## Turn on the reports
 
@@ -62,7 +62,7 @@ Numbers stay in the frame, such as object identifiers and present values. Some s
 strings inside structured values. If one of them must stay private, do not send the line. Do not change the line:
 the maintainers check it against its hash.
 
-The [report format](https://github.com/monindo/bacnet-java-common/blob/main/docs/bacnet/anomaly-reports.md) lists
+The [report format](https://github.com/monindo/bacnet-java-common/blob/main/docs/reference/anomaly-reports.md) lists
 every field and what stays in the frame.
 
 ## Open the issue

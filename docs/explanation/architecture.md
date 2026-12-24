@@ -1,7 +1,7 @@
 # Architecture
 
 bacnet-java-client is the BACnet/IP client. It runs on bacnet-java-common's codecs, transport and transaction state
-machine (see `bacnet-java-common/docs/bacnet/architecture.md`, which also lists the modules and their exports).
+machine (see `bacnet-java-common/docs/explanation/architecture.md`, which also lists the modules and their exports).
 
 ## Layers
 

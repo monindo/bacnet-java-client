@@ -1,8 +1,10 @@
 package com.monindo.protocol.bacnet.client.internal;
 
 import com.monindo.protocol.bacnet.BACnetClosedException;
+import com.monindo.protocol.bacnet.BACnetException;
 import com.monindo.protocol.bacnet.BACnetOverloadException;
 import com.monindo.protocol.bacnet.client.OverflowPolicy;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Flow;
@@ -16,7 +18,8 @@ final class HotPublisher<T> implements Flow.Publisher<T> {
     private final OverflowPolicy policy;
     private final int maxSubscribers;
     private final BoundedSubscription.Hooks hooks;
-    private volatile boolean closed;
+    /** Guarded by this. */
+    private boolean closed;
 
     HotPublisher(CallbackDispatcher dispatcher, int capacity, OverflowPolicy policy, int maxSubscribers,
                  BoundedSubscription.Hooks hooks) {
@@ -34,20 +37,20 @@ final class HotPublisher<T> implements Flow.Publisher<T> {
         BoundedSubscription<T> s = new BoundedSubscription<>(subscriber, dispatcher, capacity, policy,
                 () -> subscriptions.remove(holder[0]), hooks);
         holder[0] = s;
-        if (closed) {
-            s.start();
-            s.error(new BACnetClosedException("client closed"));
-            return;
-        }
-        synchronized (this) {
-            if (subscriptions.size() >= maxSubscribers) {
-                s.start();
-                s.error(new BACnetOverloadException("more than " + maxSubscribers + " subscribers"));
-                return;
+        BACnetException refused = null;
+        synchronized (this) { // with complete(): a subscriber is refused, or gets the end of the publisher
+            if (closed) {
+                refused = new BACnetClosedException("client closed");
+            } else if (subscriptions.size() >= maxSubscribers) {
+                refused = new BACnetOverloadException("more than " + maxSubscribers + " subscribers");
+            } else {
+                subscriptions.add(s);
             }
-            subscriptions.add(s);
         }
         s.start();
+        if (refused != null) {
+            s.error(refused);
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -62,11 +65,13 @@ final class HotPublisher<T> implements Flow.Publisher<T> {
     }
 
     void complete() {
-        closed = true;
-        for (BoundedSubscription<T> s : subscriptions) {
-            s.complete();
+        List<BoundedSubscription<T>> ended;
+        synchronized (this) {
+            closed = true;
+            ended = List.copyOf(subscriptions);
+            subscriptions.clear();
         }
-        subscriptions.clear();
+        ended.forEach(BoundedSubscription::complete);
     }
 
     int subscriberCount() {

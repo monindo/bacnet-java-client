@@ -10,14 +10,10 @@
 
     <!--
       E-01. java.net.InetAddress is immutable (no public mutator). SpotBugs treats every non-final reference type as
-      mutable. Affects the builder fields and the ClientConfig record components that hold the bind and broadcast
-      addresses.
+      mutable. Affects the builder fields that hold the bind and broadcast addresses.
     -->
     <Match>
-        <Or>
-            <Class name="com.monindo.protocol.bacnet.client.BACnetClient$Builder"/>
-            <Class name="com.monindo.protocol.bacnet.client.internal.ClientConfig"/>
-        </Or>
+        <Class name="com.monindo.protocol.bacnet.client.BACnetClient$Builder"/>
         <Or>
             <Field name="bindAddress"/>
             <Field name="broadcastAddress"/>

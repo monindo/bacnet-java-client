@@ -1,4 +1,4 @@
-# How to handle errors and timeouts
+# Handle errors and timeouts
 
 Use this guide to get the cause of a failed request, to react to each failure type, and to set timeouts.
 

@@ -1,4 +1,4 @@
-# How to read a large number of properties
+# Read a large number of properties
 
 Use this guide when you have more properties than one request can carry, or when you do not know what the device
 can answer. For a few properties, use [ReadPropertyMultiple](read-properties.md).

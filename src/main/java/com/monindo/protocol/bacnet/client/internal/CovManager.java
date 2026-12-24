@@ -229,11 +229,24 @@ final class CovManager {
         return t instanceof CompletionException && t.getCause() != null ? t.getCause() : t;
     }
 
+    /**
+     * Arms the one renewal timer of {@code s}. It replaces the armed one: a renewal that was in flight at a disconnect
+     * can fail after the next connect has armed its own, and two timers would then renew for ever.
+     */
     private void schedule(Sub s, Duration delay) {
-        try {
-            s.renewal = scheduler.schedule(() -> establish(s, false), delay.toMillis(), TimeUnit.MILLISECONDS);
-        } catch (RejectedExecutionException e) {
-            // Scheduler stopped: the client is closing.
+        synchronized (s) {
+            if (s.cancelled) {
+                return;
+            }
+            ScheduledFuture<?> previous = s.renewal;
+            if (previous != null) {
+                previous.cancel(false);
+            }
+            try {
+                s.renewal = scheduler.schedule(() -> establish(s, false), delay.toMillis(), TimeUnit.MILLISECONDS);
+            } catch (RejectedExecutionException e) {
+                // Scheduler stopped: the client is closing.
+            }
         }
     }
 

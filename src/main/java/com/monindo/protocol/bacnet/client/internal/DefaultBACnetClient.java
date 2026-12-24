@@ -150,11 +150,11 @@ public final class DefaultBACnetClient implements BACnetClient {
         this.ownsNode = config.node() == null;
         this.node = ownsNode ? privateNode(config) : (DefaultBACnetNode) config.node();
         this.scheduler = node.scheduler();
-        this.diagnostics = new Diagnostics(config.diagnosticListener(), node.callbackExecutor(),
+        this.diagnostics = new Diagnostics(config.execution().diagnosticListener(), node.callbackExecutor(),
                 stats.eventsSuppressed::increment, stats.listenerFailures::increment,
                 limits.maxDiagnosticEventsPerSecond());
-        this.dispatcher = new CallbackDispatcher(node.callbackExecutor(), config.threadFactory(),
-                config.diagnosticListener(), stats.eventsSuppressed::increment, stats.listenerFailures::increment,
+        this.dispatcher = new CallbackDispatcher(node.callbackExecutor(), config.execution().threadFactory(),
+                config.execution().diagnosticListener(), stats.eventsSuppressed::increment, stats.listenerFailures::increment,
                 limits.maxDiagnosticEventsPerSecond());
         this.cache = new DeviceCache(limits.maxDeviceCacheEntries(), config.deviceCacheTtl());
         diagnostics.reporter(node::reported);
@@ -229,12 +229,9 @@ public final class DefaultBACnetClient implements BACnetClient {
     /** A node for this client alone, from the client's own options. */
     private static DefaultBACnetNode privateNode(ClientConfig c) {
         ClientLimits l = c.limits();
-        return new DefaultBACnetNode(new NodeSettings(NodeSettings.literal(c.bindAddress()), c.port(),
-                NodeSettings.literal(c.broadcastAddress()),
-                c.broadcastPort(), c.secureConnect(), c.identity(), c.apduTimeout(), c.retries(), c.segmentTimeout(),
-                tsmLimits(l), REPLIES_PER_SECOND, l.maxIAmPerSecond(), l.maxDiagnosticEventsPerSecond(),
-                c.callbackExecutor(), c.scheduler(), c.threadFactory(), c.diagnosticListener(), "bacnet-",
-                c.anomalyReports()));
+        return new DefaultBACnetNode(new NodeSettings(c.network(), c.timers(), c.execution(), c.secureConnect(),
+                c.identity(), tsmLimits(l), new NodeSettings.Rates(REPLIES_PER_SECOND, l.maxIAmPerSecond(),
+                l.maxDiagnosticEventsPerSecond()), "bacnet-"));
     }
 
     /** What the device cache knows of the device at {@code peer}, for an anomaly report. */

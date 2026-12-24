@@ -30,7 +30,7 @@ import java.util.concurrent.Flow;
 import org.junit.jupiter.api.Test;
 
 /**
- * The examples of README.md and docs/bacnet/api.md, kept here so that the compiler checks them. The methods are never
+ * The examples of README.md and docs/reference/api-overview.md, kept here so that the compiler checks them. The methods are never
  * run (they need a real network); the test only checks that each example's key line is still in its document.
  */
 class DocExamplesTest {
@@ -161,7 +161,7 @@ class DocExamplesTest {
     @Test
     void examplesAreStillInTheDocuments() throws Exception {
         String readme = Files.readString(Kb.basedir().resolve("README.md"), StandardCharsets.UTF_8);
-        String api = Files.readString(Kb.basedir().resolve("docs/bacnet/api.md"), StandardCharsets.UTF_8);
+        String api = Files.readString(Kb.basedir().resolve("docs/reference/api-overview.md"), StandardCharsets.UTF_8);
         assertThat(Files.readString(Kb.basedir().resolve("docs/how-to/monitor-a-property.md")))
                 .contains("MonitorOptions.defaults().pollOnly()");
         assertThat(Files.readString(Kb.basedir().resolve("docs/how-to/list-objects.md")))

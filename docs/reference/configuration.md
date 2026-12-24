@@ -56,4 +56,4 @@
 | `maxDiagnosticEventsPerSecond` | 100 per kind | further events counted in `eventsSuppressed` |
 
 The defaults assume a segmented building-automation network. Tighten the limits for a larger or less trusted network.
-[Security model](../explanation/security-model.md) explains the secure defaults.
+[Security model](../explanation/security.md) explains the secure defaults.

@@ -1,4 +1,4 @@
-# How to list the objects of a device
+# List the objects of a device
 
 Use this guide to find which objects a device has.
 
@@ -33,4 +33,4 @@ List<PropertyResult> names = Blocking.await(client.readBatch(device, objects.str
 ## Related
 
 - [Read many properties](read-many-properties.md)
-- [Configuration reference](../bacnet/configuration.md)
+- [Configuration reference](../reference/configuration.md)

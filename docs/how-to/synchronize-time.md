@@ -1,4 +1,4 @@
-# How to synchronize the time of devices
+# Synchronize the time of devices
 
 Use this guide to send the time to one device or to all devices on the local network.
 

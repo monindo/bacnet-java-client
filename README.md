@@ -1,8 +1,8 @@
 # bacnet-java-client
 
 [![Maven](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fmaven.monindo.com%2Fcom%2Fmonindo%2Fprotocol%2Fbacnet-client%2Fmaven-metadata.xml&label=maven.monindo.com)](https://maven.monindo.com/com/monindo/protocol/bacnet-client/maven-metadata.xml)
-[![Javadoc](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fmaven.monindo.com%2Fcom%2Fmonindo%2Fprotocol%2Fbacnet-client%2Fmaven-metadata.xml&label=Javadoc&color=blue)](https://maven.monindo.com/com/monindo/protocol/bacnet-client/0.1.4/javadoc/index.html)
-[![SBOM](https://img.shields.io/badge/SBOM-CycloneDX-blue)](https://maven.monindo.com/com/monindo/protocol/bacnet-client/0.1.4/bacnet-client-0.1.4-cyclonedx.json)
+[![Javadoc](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fmaven.monindo.com%2Fcom%2Fmonindo%2Fprotocol%2Fbacnet-client%2Fmaven-metadata.xml&label=Javadoc&color=blue)](https://maven.monindo.com/com/monindo/protocol/bacnet-client/0.2.0/javadoc/index.html)
+[![SBOM](https://img.shields.io/badge/SBOM-CycloneDX-blue)](https://maven.monindo.com/com/monindo/protocol/bacnet-client/0.2.0/bacnet-client-0.2.0-cyclonedx.json)
 [![Licence](https://img.shields.io/github/license/monindo/bacnet-java-client)](LICENSE)
 [![Java 21](https://img.shields.io/badge/Java-21%2B-orange)](https://openjdk.org/projects/jdk/21/)
 
@@ -13,8 +13,8 @@ values, alarms and trend logs over BACnet/IP, BACnet/IPv6 and BACnet/SC. It is p
 `com.monindo.protocol:bacnet-client` · Java 21 or later · AGPL-3.0-only · no runtime dependency outside the JDK and
 bacnet-java-common
 
-**Tested against four independent BACnet implementations, in 24 server and network setups:** 779 of 805 tests pass,
-and the other 26 meet a known deviation of the server. See the [compatibility matrix](docs/reference/compatibility.md).
+**Tested against four independent BACnet implementations, in 24 server and network setups:** 826 of 856 tests pass,
+and the other 30 meet a known deviation of the server. See the [compatibility matrix](docs/reference/compatibility.md).
 
 ## Good at
 
@@ -58,7 +58,7 @@ Then add the dependency:
 <dependency>
     <groupId>com.monindo.protocol</groupId>
     <artifactId>bacnet-client</artifactId>
-    <version>0.1.4</version>
+    <version>0.2.0</version>
 </dependency>
 ```
 
@@ -71,7 +71,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.monindo.protocol:bacnet-client:0.1.4")
+    implementation("com.monindo.protocol:bacnet-client:0.2.0")
 }
 ```
 
@@ -107,7 +107,7 @@ try (BACnetClient client = BACnetClient.builder()
 | Use BACnet/SC | [Use Secure Connect](docs/how-to/use-secure-connect.md) |
 | Handle errors and timeouts | [Handle errors](docs/how-to/handle-errors.md) |
 | Check a device or library | [Compatibility](docs/reference/compatibility.md) |
-| See every public class and method | [Javadoc](https://maven.monindo.com/com/monindo/protocol/bacnet-client/0.1.4/javadoc/index.html) |
+| See every public class and method | [Javadoc](https://maven.monindo.com/com/monindo/protocol/bacnet-client/0.2.0/javadoc/index.html) |
 | See every page | [Documentation](docs/README.md) |
 | See what changed in each version | [Changelog](CHANGELOG.md) |
 
@@ -136,7 +136,7 @@ mvn -B install
 
 BACnet/IP and BACnet/IPv6 have no authentication and no encryption. Use BACnet/SC when the network cannot be trusted.
 Otherwise, run the client only on a segmented building-automation network, behind a firewall.
-[Security model](docs/explanation/security-model.md) explains what the client protects against and what your
+[Security model](docs/explanation/security.md) explains what the client protects against and what your
 deployment must do. The project does not claim IEC 62443 compliance or certification.
 
 To report a vulnerability, read [SECURITY.md](SECURITY.md). To report a bug or ask for a feature, read
@@ -146,7 +146,7 @@ To report a vulnerability, read [SECURITY.md](SECURITY.md). To report a bug or a
 
 Each release in the Maven repository has an SBOM, in the CycloneDX format. It lists the library and its dependencies,
 with their versions and licences. Read the
-[SBOM of the latest release](https://maven.monindo.com/com/monindo/protocol/bacnet-client/0.1.4/bacnet-client-0.1.4-cyclonedx.json).
+[SBOM of the latest release](https://maven.monindo.com/com/monindo/protocol/bacnet-client/0.2.0/bacnet-client-0.2.0-cyclonedx.json).
 
 Monindo signs each file of a release with its release key. The signature of a file is the file with `.asc` added to
 its name, in the same folder. The release key:
@@ -158,11 +158,11 @@ To verify the jar of the latest release, download the jar and its signature, get
 verify the signature:
 
 ```bash
-URL=https://maven.monindo.com/com/monindo/protocol/bacnet-client/0.1.4
-curl -fsSLO "$URL/bacnet-client-0.1.4.jar"
-curl -fsSLO "$URL/bacnet-client-0.1.4.jar.asc"
+URL=https://maven.monindo.com/com/monindo/protocol/bacnet-client/0.2.0
+curl -fsSLO "$URL/bacnet-client-0.2.0.jar"
+curl -fsSLO "$URL/bacnet-client-0.2.0.jar.asc"
 gpg --keyserver hkps://keys.openpgp.org --recv-keys 9B8950E0AE271249B236D7537F608781D4225E28
-gpg --verify bacnet-client-0.1.4.jar.asc bacnet-client-0.1.4.jar
+gpg --verify bacnet-client-0.2.0.jar.asc bacnet-client-0.2.0.jar
 ```
 
 gpg must print `Good signature from "Monindo <dev@monindo.com>"`. If it warns that the key is not certified, make
@@ -170,15 +170,16 @@ sure that the fingerprint that it prints is the fingerprint above.
 
 ## Monindo protocol libraries
 
-Monindo publishes open-source Java libraries for building and industrial automation protocols. They share one
-design: Java 21 or later, no third-party runtime dependency in the core libraries, network writes refused by a server
-until the application allows them, and tests against independent third-party implementations.
+Monindo publishes open-source Java libraries and command-line tools for building and industrial automation protocols.
+They share one design: Java 21 or later, no third-party runtime dependency in the core libraries, network writes
+refused by a server until the application allows them, and tests against independent third-party implementations.
 
-| Protocol | Shared layer | Client | Server | Other |
-|---|---|---|---|---|
-| BACnet | [bacnet-java-common](https://github.com/monindo/bacnet-java-common) | [bacnet-java-client](https://github.com/monindo/bacnet-java-client) | [bacnet-java-server](https://github.com/monindo/bacnet-java-server) | |
-| EtherNet/IP and CIP | [ethip-java-common](https://github.com/monindo/ethip-java-common) | [ethip-java-client](https://github.com/monindo/ethip-java-client) | [ethip-java-server](https://github.com/monindo/ethip-java-server) | |
-| Modbus | [modbus-java-common](https://github.com/monindo/modbus-java-common) | [modbus-java-client](https://github.com/monindo/modbus-java-client) | [modbus-java-server](https://github.com/monindo/modbus-java-server) | [modbus-java-serial](https://github.com/monindo/modbus-java-serial) (serial ports) |
+| Protocol | Shared layer | Client | Server | Command line | Other |
+|---|---|---|---|---|---|
+| BACnet | [bacnet-java-common](https://github.com/monindo/bacnet-java-common) | [bacnet-java-client](https://github.com/monindo/bacnet-java-client) | [bacnet-java-server](https://github.com/monindo/bacnet-java-server) | [bacnet-cli](https://github.com/monindo/bacnet-cli) (`bacnet`) | |
+| EtherNet/IP and CIP | [ethip-java-common](https://github.com/monindo/ethip-java-common) | [ethip-java-client](https://github.com/monindo/ethip-java-client) | [ethip-java-server](https://github.com/monindo/ethip-java-server) | [ethip-cli](https://github.com/monindo/ethip-cli) (`ethip`) | |
+| Modbus | [modbus-java-common](https://github.com/monindo/modbus-java-common) | [modbus-java-client](https://github.com/monindo/modbus-java-client) | [modbus-java-server](https://github.com/monindo/modbus-java-server) | [modbus-cli](https://github.com/monindo/modbus-cli) (`modbus`) | [modbus-java-serial](https://github.com/monindo/modbus-java-serial) (serial ports) |
+| S7comm | [s7comm-java-common](https://github.com/monindo/s7comm-java-common) | [s7comm-java-client](https://github.com/monindo/s7comm-java-client) | [s7comm-java-server](https://github.com/monindo/s7comm-java-server) | [s7comm-cli](https://github.com/monindo/s7comm-cli) (`s7`) | |
 
 ## Licence
 

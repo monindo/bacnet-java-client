@@ -173,6 +173,7 @@ class ClientExtendedServicesTest {
     }
 
     @Test
+    @Requirement("REQ-FILE-007")
     void atomicReadFileRecords() throws Exception {
         FileRecordResult expected = new FileRecordResult(false, 4,
                 List.of(new BACnetValue.OctetString(Hex.bytes("6162"))));
@@ -202,6 +203,7 @@ class ClientExtendedServicesTest {
     }
 
     @Test
+    @Requirement("REQ-FILE-008")
     void atomicWriteFileRecordsReturnsTheStartRecord() throws Exception {
         ackWith(FileCodec.encodeAtomicWriteFileAck(false, 9));
         assertThat(await(client.atomicWriteFileRecords(DEVICE, FILE1, -1, List.of(Hex.bytes("01"))))).isEqualTo(9);

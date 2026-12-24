@@ -1,4 +1,4 @@
-# How to create and delete objects
+# Create and delete objects
 
 Use this guide to create an object in a device and to delete it.
 

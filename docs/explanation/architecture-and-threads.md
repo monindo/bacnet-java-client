@@ -1,7 +1,7 @@
 # Architecture and threads
 
 This page explains how the client is built, which threads it uses, and why. For the internal design record, see
-[architecture](../bacnet/architecture.md).
+[architecture](architecture.md).
 
 ## Two layers, one public package
 
@@ -16,7 +16,7 @@ The client has a small public API and an internal implementation:
 
 The library has no runtime dependency other than bacnet-java-common and the JDK: no logging framework, no Netty, no
 Spring. This keeps the attack surface and the update work small. To use a framework, wrap the client in your
-application (see [Spring Boot integration](../bacnet/spring-boot-integration.md)).
+application (see [Spring Boot integration](../how-to/use-in-spring.md)).
 
 ## Why every operation is asynchronous
 

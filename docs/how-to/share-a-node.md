@@ -1,4 +1,4 @@
-# How to give the client a Device identity or a shared node
+# Give the client a Device identity or a shared node
 
 Every BACnet device answers ReadProperty of its Device object. Use this guide when other devices must identify your
 application, or when the same application also runs a server on the same port.

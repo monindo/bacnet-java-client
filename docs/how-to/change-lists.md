@@ -1,4 +1,4 @@
-# How to add and remove list elements
+# Add and remove list elements
 
 Use this to change some elements of a list property without a write of the whole list.
 

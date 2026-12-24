@@ -1,4 +1,4 @@
-# How to send messages and commands
+# Send messages and commands
 
 Each call takes a record of the package `com.monindo.protocol.bacnet.type`. Many devices do not execute these
 services. Such a device answers with a Reject, and the stage ends with a `BACnetRejectException`.

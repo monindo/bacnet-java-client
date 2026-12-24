@@ -1,4 +1,4 @@
-# Tutorial: monitor a value with COV
+# Monitor a value with COV
 
 In this tutorial, you subscribe to change-of-value (COV) notifications of an object. The device then sends each
 change to your program, so your program does not poll. At the end, you know how the client delivers notifications

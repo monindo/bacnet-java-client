@@ -1,5 +1,6 @@
 package com.monindo.protocol.bacnet.client.internal;
 
+import com.monindo.protocol.bacnet.BACnetValue;
 import com.monindo.protocol.bacnet.apdu.PropertyCodec;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -14,9 +15,11 @@ import com.monindo.protocol.bacnet.apdu.ApduCodec;
 import com.monindo.protocol.bacnet.apdu.ServiceChoice;
 import com.monindo.protocol.bacnet.client.BACnetClient;
 import com.monindo.protocol.bacnet.codec.ByteReader;
+import com.monindo.protocol.bacnet.codec.DecodeLimits;
 import com.monindo.protocol.bacnet.network.Npdu;
 import com.monindo.protocol.bacnet.network.NpduCodec;
 import com.monindo.protocol.bacnet.node.BACnetNode;
+import com.monindo.protocol.bacnet.support.AnomalyReports;
 import com.monindo.protocol.bacnet.transport.Bvlc;
 import com.monindo.protocol.bacnet.transport.BvlcCodec;
 import com.monindo.protocol.bacnet.tsm.Frames;
@@ -36,15 +39,19 @@ class ClientIdentityTest {
         return BACnetClient.builder().bindAddress(LOOPBACK).port(0).broadcastAddress(LOOPBACK);
     }
 
-    /** Sends a ReadProperty of the client's Device object name and returns what comes back. */
     private static Apdu readName(BACnetClient client, int instance) throws Exception {
+        return read(client, instance, PropertyIdentifier.OBJECT_NAME);
+    }
+
+    /** Sends a ReadProperty of the client's Device object and returns what comes back. */
+    private static Apdu read(BACnetClient client, int instance, PropertyIdentifier property) throws Exception {
         InetSocketAddress target = ((DefaultBACnetClient) client).localAddress();
         try (DatagramSocket peer = new DatagramSocket(0, LOOPBACK)) {
             peer.setSoTimeout(5_000);
             byte[] request = Frames.unicast(BACnetAddress.ip(target), true, new Apdu.ConfirmedRequest(false, false,
                     false, 0, 5, 1, 0, 0, ServiceChoice.READ_PROPERTY, PropertyCodec.encodeReadProperty(
                             ObjectIdentifier.of(ObjectType.DEVICE, instance),
-                            PropertyReference.of(PropertyIdentifier.OBJECT_NAME), 64)));
+                            PropertyReference.of(property), 64)));
             peer.send(new DatagramPacket(request, request.length, target));
             DatagramPacket answer = new DatagramPacket(new byte[1600], 1600);
             peer.receive(answer);
@@ -60,6 +67,10 @@ class ClientIdentityTest {
         try (BACnetClient client = loopback().device(321, "operator workstation").vendor(999, "tests").build()) {
             client.connect();
             assertThat(readName(client, 321)).isInstanceOf(Apdu.ComplexAck.class);
+            Apdu.ComplexAck firmware =
+                    (Apdu.ComplexAck) read(client, 321, PropertyIdentifier.FIRMWARE_REVISION);
+            assertThat(PropertyCodec.decodeReadPropertyAck(firmware.parameters(), DecodeLimits.DEFAULT).values())
+                    .containsExactly(BACnetValue.CharacterString.of(AnomalyReports.version(BACnetClient.class)));
         }
     }
 

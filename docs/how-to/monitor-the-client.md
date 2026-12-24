@@ -1,4 +1,4 @@
-# How to monitor the client
+# Monitor the client
 
 Use this guide to receive the diagnostic events of the client and to read its counters.
 

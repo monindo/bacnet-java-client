@@ -1,4 +1,4 @@
-# How to write properties
+# Write properties
 
 Use this guide to write a value, to choose the priority, to write many values in one request, and to remove a
 command.

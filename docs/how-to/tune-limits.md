@@ -1,7 +1,7 @@
-# How to tune the limits
+# Tune the limits
 
 Use this guide to change the bounds of the client for your installation. Every queue, cache and rate in the client
-has a bound. The defaults suit a gateway of medium size. The [configuration reference](../bacnet/configuration.md)
+has a bound. The defaults suit a gateway of medium size. The [configuration reference](../reference/configuration.md)
 lists every limit, its default and its effect.
 
 ## Set the limits
@@ -52,4 +52,4 @@ The builder refuses a value out of range with `IllegalArgumentException`.
 ## Keep the limits safe
 
 The limits protect the application against a faulty or hostile device. Increase a limit only for a known need, and
-keep a bound. Read [Security model](../explanation/security-model.md) before you increase a rate limit.
+keep a bound. Read [Security model](../explanation/security.md) before you increase a rate limit.

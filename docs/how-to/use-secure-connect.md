@@ -1,4 +1,4 @@
-# How to connect over BACnet/SC
+# Connect over BACnet/SC
 
 Use this guide to make the client a BACnet Secure Connect (BACnet/SC) node. The client then connects to a hub over
 TLS 1.3 with WebSocket, and talks to the other nodes through it. The API of the client does not change.

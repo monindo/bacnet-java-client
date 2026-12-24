@@ -1,4 +1,4 @@
-# How to read trend logs
+# Read trend logs
 
 Use this guide to read part of a list property with ReadRange. The usual case is the Log_Buffer of a Trend Log
 object.

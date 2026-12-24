@@ -1,4 +1,4 @@
-# How to monitor a property
+# Monitor a property
 
 Use this guide to follow one value, whether or not the device supports change-of-value (COV) notifications.
 

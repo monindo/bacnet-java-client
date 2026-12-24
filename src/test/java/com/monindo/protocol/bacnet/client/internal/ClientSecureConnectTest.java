@@ -31,6 +31,7 @@ import com.monindo.protocol.bacnet.codec.ParamReader;
 import com.monindo.protocol.bacnet.codec.TagCodec;
 import com.monindo.protocol.bacnet.codec.ValueCodec;
 import com.monindo.protocol.bacnet.kb.Requirement;
+import com.monindo.protocol.bacnet.nettest.TestPorts;
 import com.monindo.protocol.bacnet.sctest.TestPki;
 import com.monindo.protocol.bacnet.sctest.TestScHub;
 import com.monindo.protocol.bacnet.network.Npdu;
@@ -41,7 +42,6 @@ import com.monindo.protocol.bacnet.transport.sc.ScLink;
 import com.monindo.protocol.bacnet.transport.sc.ScSettings;
 import com.monindo.protocol.bacnet.transport.sc.ScTls;
 import com.monindo.protocol.bacnet.tsm.Frames;
-import java.net.InetAddress;
 import java.net.URI;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -361,10 +361,7 @@ class ClientSecureConnectTest {
         assertThatThrownBy(c2::connect).isInstanceOf(BACnetTransportException.class);
         c2.close();
         // valid credentials, nothing listening
-        int free;
-        try (var s = new java.net.ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
-            free = s.getLocalPort();
-        }
+        int free = TestPorts.tcp();
         BACnetClient c3 = BACnetClient.builder().secureConnect(settingsFor(free, "client").build()).build();
         assertThatThrownBy(c3::connect).isInstanceOf(BACnetTransportException.class)
                 .hasMessageContaining("no BACnet/SC hub connection");

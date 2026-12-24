@@ -1,4 +1,4 @@
-# How to supply your own threads
+# Supply your own threads
 
 Use this guide to run the callbacks and the timers of the client on executors of your application.
 
@@ -62,4 +62,4 @@ scheduler.shutdown();
 ## Related
 
 - [Architecture and threads](../explanation/architecture-and-threads.md)
-- [Spring Boot integration](../bacnet/spring-boot-integration.md)
+- [Spring Boot integration](use-in-spring.md)

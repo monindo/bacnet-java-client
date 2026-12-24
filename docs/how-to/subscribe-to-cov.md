@@ -1,4 +1,4 @@
-# How to subscribe to changes of value
+# Subscribe to changes of value
 
 Use this guide to receive COV notifications for an object or for one property, and to control what happens when
 your code is slow. For a first walk-through, do [Tutorial: monitor a value with COV](../tutorials/monitor-a-value.md).
@@ -95,7 +95,7 @@ subscription: the client tries again and raises `COV_SUBSCRIPTION` diagnostic ev
 
 - [Monitor a property, with polling when COV is not available](monitor-a-property.md)
 - [COV subscriptions](../explanation/cov-subscriptions.md)
-- [Configuration reference](../bacnet/configuration.md)
+- [Configuration reference](../reference/configuration.md)
 
 ## Subscribe to many properties with one request
 

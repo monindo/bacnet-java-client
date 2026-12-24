@@ -1,7 +1,7 @@
-# Tutorial: read and write a value
+# Read and write a value
 
-In this tutorial, you make a small Java program that finds the BACnet devices on your network, reads the present
-value of an object, writes a new value and then gives the command back. At the end, you know the lifecycle of a
+In this tutorial, you make a small Java program. It finds the BACnet devices on your network and reads the present
+value of an object. Then it writes a new value and gives the command back. At the end, you know the lifecycle of a
 `BACnetClient` and the request model of the library.
 
 Time: about 20 minutes.
@@ -37,7 +37,7 @@ Then add the client:
 <dependency>
     <groupId>com.monindo.protocol</groupId>
     <artifactId>bacnet-client</artifactId>
-    <version>0.1.4</version>
+    <version>0.2.0</version>
 </dependency>
 ```
 
@@ -174,5 +174,5 @@ client cannot connect again: make a new one.
 ## Next steps
 
 - [Tutorial: monitor a value with COV](monitor-a-value.md)
-- [How-to guides](../README.md#user-documentation)
+- [How-to guides](../README.md#how-to-guides)
 - [Requests and transactions](../explanation/requests-and-transactions.md)

@@ -1,5 +1,6 @@
 package com.monindo.protocol.bacnet.client;
 
+import com.monindo.protocol.bacnet.support.AnomalyReports;
 import com.monindo.protocol.bacnet.type.WriteGroupLayout;
 import java.util.concurrent.CompletableFuture;
 import com.monindo.protocol.bacnet.BACnetProtocolException;
@@ -17,7 +18,6 @@ import com.monindo.protocol.bacnet.type.AuditNotificationRequest;
 import com.monindo.protocol.bacnet.type.AuditLogQueryRequest;
 import com.monindo.protocol.bacnet.type.AuditLogQueryAck;
 import java.net.InetSocketAddress;
-import java.net.UnknownHostException;
 import com.monindo.protocol.bacnet.ForeignDeviceEntry;
 import com.monindo.protocol.bacnet.BroadcastDistributionEntry;
 import com.monindo.protocol.bacnet.AlarmSummary;
@@ -51,6 +51,7 @@ import com.monindo.protocol.bacnet.WriteAccessSpecification;
 
 import com.monindo.protocol.bacnet.client.internal.ClientConfig;
 import com.monindo.protocol.bacnet.node.BACnetNode;
+import com.monindo.protocol.bacnet.node.internal.NodeSettings;
 import com.monindo.protocol.bacnet.node.internal.DefaultBACnetNode;
 import com.monindo.protocol.bacnet.node.internal.DeviceIdentity;
 import com.monindo.protocol.bacnet.client.internal.DefaultBACnetClient;
@@ -1150,7 +1151,8 @@ public interface BACnetClient extends AutoCloseable {
         /**
          * Gives the client a Device identity. The client then answers Who-Is, Who-Has and ReadProperty of its Device
          * object, as each BACnet device must. It needs {@link #vendor(int, String)}. Without a Device identity, the
-         * client answers none of these requests.
+         * client answers none of these requests. The Firmware_Revision and the Application_Software_Version of the
+         * object are the version of this library.
          *
          * @param instance the instance of the Device object, 0 to 4194302, unique on the BACnet internetwork
          * @param name     the Object_Name of the Device object, not empty, unique on the BACnet internetwork
@@ -1529,27 +1531,21 @@ public interface BACnetClient extends AutoCloseable {
                 if (vendorId < 0) {
                     throw new IllegalStateException("device(..) needs vendor(..)");
                 }
-                identity = new DeviceIdentity(instance, deviceName, vendorId, vendorName, "bacnet-client", "0.1.0",
-                        "0.1.0", null, null);
+                String version = AnomalyReports.version(BACnetClient.class);
+                identity = new DeviceIdentity(instance, deviceName, vendorId, vendorName, "bacnet-client", version,
+                        version, null, null);
             }
-            ClientConfig config = new ClientConfig(bindAddress, port, ipv6 ? literal(multicastGroup) : broadcastAddress,
+            NodeSettings.Network network = new NodeSettings.Network(NodeSettings.literal(bindAddress), port,
+                    NodeSettings.literal(broadcastAddress),
                     broadcastPort > 0 ? broadcastPort : (port == 0 ? BACnetAddress.DEFAULT_PORT : port),
-                    apduTimeout, retries,
-                    segmentTimeout != null ? segmentTimeout : apduTimeout, resolveTimeout, deviceCacheTtl,
-                    defaultWritePriority, limits, callbackExecutor, scheduler, threadFactory, diagnosticListener,
-                    secureConnect, identity, node, acceptNonStandardWriteGroup, anomalyReports);
+                    multicastGroup);
+            NodeSettings.Timers timers = new NodeSettings.Timers(apduTimeout, retries,
+                    segmentTimeout != null ? segmentTimeout : apduTimeout);
+            NodeSettings.Execution execution = new NodeSettings.Execution(callbackExecutor, scheduler, threadFactory,
+                    diagnosticListener, anomalyReports);
+            ClientConfig config = new ClientConfig(network, timers, execution, resolveTimeout, deviceCacheTtl,
+                    defaultWritePriority, limits, secureConnect, identity, node, acceptNonStandardWriteGroup);
             return new DefaultBACnetClient(config);
-        }
-
-        private static InetAddress literal(String address) {
-            if (address == null) {
-                return null;
-            }
-            try {
-                return InetAddress.getByName(address); // a literal: no resolution
-            } catch (UnknownHostException e) {
-                throw new IllegalStateException(e);
-            }
         }
 
         private static Duration duration(Duration d, Duration min, Duration max, String what) {

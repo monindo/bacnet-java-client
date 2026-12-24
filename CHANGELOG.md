@@ -3,6 +3,25 @@
 The changes in each released version of this library, the most recent first. Each version also has a release page on
 GitHub, with how to get the files and how to verify them.
 
+## 0.2.0 - 2026-12-24
+
+- A request now ends with an error when an unexpected exception occurs while the client prepares it or reads the answer.
+  Before, its stage could stay open.
+- A subscriber that subscribes while the client closes now always gets the end of the stream.
+- COV: after a new connection, a subscription keeps one renewal timer. Before, a late failure could add a second timer,
+  and both renewed the subscription.
+- A client with a Device identity now reports the library version as its firmware and software version. Before, it
+  always reported `0.1.0`.
+- Security: with bacnet-common 0.2.0, a BACnet/SC hub or peer that does not read no longer blocks the other requests of
+  the client.
+- With bacnet-common 0.2.0, an interrupted thread that sends a request no longer closes the UDP socket.
+- The compatibility page has new results of 2026-12-24, with version 0.2.0. Of 856 tests, 826 pass, and 30 meet a known
+  deviation of the server.
+- The compatibility page has a new column for schedules, and new notes about BACnet4J.
+- The pages of `docs/bacnet/` are now in `docs/how-to/`, `docs/reference/` and `docs/explanation/`. Links to the old
+  paths no longer work.
+- The Spring guide is now `docs/how-to/use-in-spring.md`. The security model is now `docs/explanation/security.md`.
+
 ## 0.1.4 - 2026-12-21
 
 - Breaking: `EdeCollector.collect(..)` now returns a `CompletionStage<EdeSet>`, not a list of points. Write the set

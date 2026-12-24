@@ -1,4 +1,4 @@
-# How to choose the network binding
+# Choose the network binding
 
 Use this guide to set the address, the port and the broadcast target of the client. The builder has no default
 address: `build()` fails with `IllegalStateException` until you choose one.
@@ -74,5 +74,5 @@ The default port is 47808 (0xBAC0). To use another one:
 
 ## Related
 
-- [Configuration reference](../bacnet/configuration.md)
-- [Security model](../explanation/security-model.md)
+- [Configuration reference](../reference/configuration.md)
+- [Security model](../explanation/security.md)

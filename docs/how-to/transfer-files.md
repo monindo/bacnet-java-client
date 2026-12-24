@@ -1,4 +1,4 @@
-# How to read and write files
+# Read and write files
 
 Use this guide to read or write a File object with AtomicReadFile and AtomicWriteFile. A file has stream access
 (octets) or record access (records). Use the methods that agree with the access method of the file: the answer must

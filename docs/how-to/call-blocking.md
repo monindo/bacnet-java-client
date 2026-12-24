@@ -1,4 +1,4 @@
-# How to wait for a result
+# Wait for a result
 
 Use this guide when your code runs on its own thread and you want a plain method call that returns the result.
 

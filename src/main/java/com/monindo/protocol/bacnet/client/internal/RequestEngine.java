@@ -155,7 +155,7 @@ final class RequestEngine {
         try {
             t.broadcast(datagram);
             stats.datagramsSent.increment();
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) { // a channel reports some failures unchecked
             stats.networkErrors.increment();
             diagnostics.emit(Kind.NETWORK_ERROR, null, "broadcast failed: " + e.getClass().getSimpleName());
             throw new BACnetTransportException("broadcast failed", e);
@@ -273,6 +273,9 @@ final class RequestEngine {
                                 + maxApdu(binding) + " octets"
                         : "request does not fit in the device's maximum APDU of " + maxApdu(binding) + " octets"));
                 return;
+            } catch (RuntimeException e) {
+                result.completeExceptionally(e); // thrown from here, it would leave the result pending for ever
+                return;
             }
             stats.requests.increment();
             BACnetException refused = refusal();
@@ -306,7 +309,7 @@ final class RequestEngine {
                     result.completeExceptionally(new BACnetProtocolException(node.reportedParameters(
                             Kind.MALFORMED_DATAGRAM, binding.address(), "malformed answer: " + e.getMessage(),
                             FrameRedaction.ServicePdu.COMPLEX_ACK, service, ack.parameters())));
-                } catch (BACnetException e) {
+                } catch (BACnetException | RuntimeException e) {
                     stats.failures.increment();
                     result.completeExceptionally(e);
                 }

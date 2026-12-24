@@ -17,8 +17,8 @@ There are two sources:
 - **Registration.** Your application calls `registerDevice(device, address, maxApdu)`. Use this for devices that a
   broadcast cannot reach.
 
-When a request names a device that is not in the cache, the client sends a Who-Is for that instance only, and waits
-for the I-Am up to the resolve timeout. Requests to the same device during this wait share the same resolution.
+When a request names a device that is not in the cache, the client sends a Who-Is for that instance only. It waits for
+the I-Am up to the resolve timeout. Requests to the same device during this wait share the same resolution.
 
 ## Why discovered bindings expire
 
@@ -50,8 +50,8 @@ subnet:
 - register the device with its IP address, if the IP network routes to it; or
 - register it behind a BACnet router with `BACnetAddress.remote(router, network, mac)`.
 
-Behind a NAT, the client can register with a BBMD as a foreign device, but an I-Am that a device sends to it alone
-does not pass a NAT that forwards no port. Register such a device with its address.
+Behind a NAT, the client can register with a BBMD as a foreign device. But if the NAT forwards no port, an I-Am that a
+device sends to the client alone does not pass. Register such a device with its address.
 
 An I-Am that a router or a BBMD forwards gives the address of the originating device, and the client uses that
 address.

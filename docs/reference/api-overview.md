@@ -89,9 +89,9 @@ try {
   `DISABLED` is deprecated from protocol revision 20: a newer device refuses it.
 - A wrong password fails the stage with `BACnetErrorException` (security / password-failure). Neither the password
   nor any part of it appears in exceptions or diagnostic events.
-- The library overwrites its copy of the password once the request is encoded, and the encoded request (parameters
-  and the datagram kept for retries) when the request ends, whatever the outcome. The transport sends through a
-  buffer of its own, overwritten after each datagram, so the JDK keeps no copy in a temporary buffer.
+- The library overwrites its copy of the password when the request is encoded. It overwrites the encoded request
+  (parameters and the datagram kept for retries) when the request ends, whatever the outcome. The transport sends
+  through a buffer of its own, overwritten after each datagram, so the JDK keeps no copy in a temporary buffer.
 - Time synchronisation: `timeSynchronization(device, LocalDateTime)` and `utcTimeSynchronization(device, Instant)`
   send to one device (resolved first if needed); `broadcastTimeSynchronization` and
   `broadcastUtcTimeSynchronization` send to the local network. Both services are unconfirmed: the stage completes
