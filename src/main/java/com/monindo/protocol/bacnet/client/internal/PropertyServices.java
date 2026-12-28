@@ -85,18 +85,24 @@ final class PropertyServices {
 
     CompletionStage<Void> writeProperty(DeviceIdentifier device, ObjectIdentifier object,
                                                PropertyReference property, BACnetValue value, Priority priority) {
+        return write(device, object, property, value, Objects.requireNonNull(priority, "priority"));
+    }
+
+    /** Without a priority, unless the client has a default one. */
+    CompletionStage<Void> writeProperty(DeviceIdentifier device, ObjectIdentifier object,
+                                               PropertyReference property, BACnetValue value) {
+        return write(device, object, property, value, config.defaultWritePriority());
+    }
+
+    /** {@code priority} may be null: the request then holds none, and the device uses 16 for a commandable property. */
+    private CompletionStage<Void> write(DeviceIdentifier device, ObjectIdentifier object, PropertyReference property,
+                                        BACnetValue value, Priority priority) {
         Objects.requireNonNull(object, "object");
         Objects.requireNonNull(property, "property");
         Objects.requireNonNull(value, "value");
-        Objects.requireNonNull(priority, "priority");
         return engine.request(device, ServiceChoice.WRITE_PROPERTY,
                 d -> PropertyCodec.encodeWriteProperty(object, property, value, priority, engine.capacity(d)),
                 RequestEngine.simpleAck(null));
-    }
-
-    CompletionStage<Void> writeProperty(DeviceIdentifier device, ObjectIdentifier object,
-                                               PropertyReference property, BACnetValue value) {
-        return writeProperty(device, object, property, value, config.defaultWritePriority());
     }
 
     CompletionStage<Void> writePropertyMultiple(DeviceIdentifier device,

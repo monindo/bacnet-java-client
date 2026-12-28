@@ -221,6 +221,8 @@ class ClientHelpersTest {
 
     @Test
     void objectListInSegments() throws Exception {
+        // The wait for the next segment is four segment timeouts: under the second that the scheduler makes shorter.
+        connect(l -> { }, b -> b.segmentTimeout(Duration.ofMillis(200)));
         objectList(2);
         device.handler = (d, from, req) -> {
             if (req.parameters().length != 7) {

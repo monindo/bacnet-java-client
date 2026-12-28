@@ -89,8 +89,8 @@ import java.util.concurrent.ThreadFactory;
  *
  * <h2 id="operations">Operations</h2>
  * Each operation is asynchronous: it returns a {@link CompletionStage} at once. The stage completes one time, in a
- * bounded time: the APDU timeout × (retries + 1), plus the segment timeout of a segmented answer. To wait for the
- * result, use {@link Blocking#await(CompletionStage, Duration)}.
+ * bounded time: the APDU timeout × (retries + 1), plus four segment timeouts for each next segment of a segmented
+ * answer. To wait for the result, use {@link Blocking#await(CompletionStage, Duration)}.
  *
  * <p>Before a request to a device, the client must know its address. It finds the address with a Who-Is, and keeps
  * it in a cache ({@link Builder#deviceCacheTtl(Duration)}). {@link #registerDevice(DeviceIdentifier, BACnetAddress)}
@@ -480,8 +480,10 @@ public interface BACnetClient extends AutoCloseable {
                                         BACnetValue value, Priority priority);
 
     /**
-     * Writes one property at the default priority of the client (WriteProperty): see
-     * {@link Builder#defaultWritePriority(Priority)}; 16 if not set.
+     * Writes one property without a priority (WriteProperty). The device then writes a commandable property at
+     * priority 16, the lowest. Some devices refuse a priority for a property that is not commandable, so use this method
+     * for such a property. If the client has a {@linkplain Builder#defaultWritePriority(Priority) default priority}, the
+     * request holds that one.
      *
      * @param device the device; the client finds its address first, if it does not know it
      * @param object the object
@@ -510,7 +512,8 @@ public interface BACnetClient extends AutoCloseable {
 
     /**
      * Writes properties of one or more objects in one request (WritePropertyMultiple). A value without a
-     * priority uses the default priority of the client.
+     * priority is sent without one, as in {@link #writeProperty(DeviceIdentifier, ObjectIdentifier, PropertyReference,
+     * BACnetValue)}, unless the client has a {@linkplain Builder#defaultWritePriority(Priority) default priority}.
      *
      * @param device the device; the client finds its address first, if it does not know it
      * @param specifications the objects, and the values of each one
@@ -1110,7 +1113,7 @@ public interface BACnetClient extends AutoCloseable {
         private Duration segmentTimeout;
         private Duration resolveTimeout = Duration.ofSeconds(3);
         private Duration deviceCacheTtl = Duration.ofHours(1);
-        private Priority defaultWritePriority = Priority.LOWEST;
+        private Priority defaultWritePriority; // null: a write without a priority is sent without one
         private ClientLimits limits = ClientLimits.defaults();
         private Executor callbackExecutor;
         private ScheduledExecutorService scheduler;
@@ -1346,7 +1349,9 @@ public interface BACnetClient extends AutoCloseable {
         }
 
         /**
-         * How long the client waits for the next segment of a segmented answer; the APDU timeout by default.
+         * Sets the segment timeout; the APDU timeout by default. The client waits four times this time for the next
+         * segment of a segmented answer. It waits one time this time for the Segment-ACK of a segmented request,
+         * then sends the window again.
          *
          * @param timeout the time, 100 ms to 60 s
          * @return this builder
@@ -1384,7 +1389,9 @@ public interface BACnetClient extends AutoCloseable {
         }
 
         /**
-         * The priority of a write that does not give one; 16, the lowest, by default.
+         * The priority that the client sends with a write that does not give one. By default it sends none, and the device
+         * writes a commandable property at priority 16, the lowest. With this option, the client sends the priority also
+         * for a property that is not commandable, and some devices refuse such a write.
          *
          * @param priority the priority
          * @return this builder

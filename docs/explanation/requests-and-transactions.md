@@ -28,7 +28,8 @@ service is dropped and reported (`SERVICE_MISMATCH`). This makes a forged or lat
 
 ## A bounded time
 
-Each stage completes once, within APDU timeout × (retries + 1). A segmented answer can add the segment timeout. With
+Each stage completes once, within APDU timeout × (retries + 1). In a segmented answer, the client waits at most four
+segment timeouts for each next segment. With
 the defaults (3 s, 3 retries), a request to a dead device fails after 12 s with `BACnetTimeoutException`.
 
 This bound is a design rule: a caller never waits forever, and the client never keeps a transaction forever.

@@ -26,12 +26,18 @@ Use this guide to receive event notifications, to list the active alarms of a de
    - With no subscriber, the client rejects a confirmed notification. The device then knows that the notification
      was not delivered.
    - With no subscriber, the client ignores an unconfirmed notification.
+   - On a node that the client shares with a server, the server can take the notifications too, for example for an
+     Event Log. The server then answers the confirmed ones, also when the client has no subscriber.
 
 The client accepts at most `maxEventNotificationsPerSecond` notifications (100 by default). It drops the others
 without an answer, so the device sends a confirmed notification again.
 
 `fromState()`, `ackRequired()` and `messageText()` can be `null`. `eventValues()` holds the event values as
 generic decoded values. Constructed values keep their context tags.
+
+Not each notification is an alarm. An alert comes from an Alert Enrollment object: its event type is `EXTENDED`, both
+states are `NORMAL`, and nobody acknowledges it. A notification can also come through a forwarder: `initiatingDevice()` is
+the device that detected the event. Acknowledge the alarm at that device.
 
 > **Caution:** BACnet/IP does not authenticate notifications. Any host that reaches the port can send one. Before
 > you act on an alarm, confirm it with `getEventInformation`.

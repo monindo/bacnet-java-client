@@ -10,7 +10,8 @@ import java.time.Duration;
 
 /**
  * Validated client configuration, built by {@code BACnetClient.Builder}. Related settings are grouped in the records of
- * {@link NodeSettings}. Nullable fields: {@code identity} (no Device object), {@code node} (the client builds its own;
+ * {@link NodeSettings}. Nullable fields: {@code defaultWritePriority} (a write that gives no priority is sent without
+ * one), {@code identity} (no Device object), {@code node} (the client builds its own;
  * when present, the socket, timer and executor settings are unused), and {@code secureConnect} (BACnet/IP when absent;
  * when present the socket settings are unused).
  */

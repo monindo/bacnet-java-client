@@ -54,8 +54,8 @@ client.writeProperty(device, av1, PropertyReference.of(PropertyIdentifier.PRESEN
 client.relinquish(device, av1, PropertyIdentifier.PRESENT_VALUE, Priority.of(12)).toCompletableFuture().join();
 ```
 
-A write without a priority uses the client's default (16 unless `defaultWritePriority` is set). The library never
-writes at priority 1 on its own.
+A write without a priority is sent without one, unless `defaultWritePriority` is set. The device then writes a commandable
+property at priority 16. The library never writes at priority 1 on its own.
 
 ## Helpers
 

@@ -44,4 +44,6 @@ others are counted in `eventsSuppressed`.
 | `ROUTING_DISCARD` | WARNING | yes | the client's node routes to a virtual network, has no server, and its router discards a message; the detail says why; once per peer and reason and minute |
 
 The enumeration has other kinds (`WRITE_ACCEPTED`, `WRITE_DENIED`, `DEVICE_CONTROL_*`, `OBJECT_MANAGEMENT_*`,
-`FILE_WRITE_*`, `ALARM_ACK_*`, `TIME_SYNCHRONIZATION`, `PEER_REFUSED`). The client does not raise them.
+`FILE_WRITE_*`, `ALARM_ACK_*`, `NOTIFICATION_UNDELIVERED`, `SCHEDULED_WRITE_FAILED`, `TIME_SYNCHRONIZATION`,
+`TIME_SYNCHRONIZATION_UNDELIVERED`, `PEER_REFUSED`). The client does not raise
+them.

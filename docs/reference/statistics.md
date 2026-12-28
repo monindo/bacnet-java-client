@@ -20,7 +20,7 @@ only increase. Gauges give the current value.
 | `cachedDevices` | gauge | devices in the cache |
 | `datagramsReceived` | counter | datagrams received |
 | `datagramsSent` | counter | datagrams sent |
-| `datagramsDropped` | counter | datagrams dropped: malformed, wrong length, own broadcast, rate limit |
+| `datagramsDropped` | counter | datagrams dropped: malformed, wrong length, own broadcast, rate limit, a confirmed request received in a broadcast |
 | `unsolicitedResponses` | counter | responses that match no transaction |
 | `networkErrors` | counter | socket errors |
 | `eventsSuppressed` | counter | diagnostic events not delivered because of the per-kind rate limit |

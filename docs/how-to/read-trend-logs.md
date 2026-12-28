@@ -1,7 +1,7 @@
 # Read trend logs
 
 Use this guide to read part of a list property with ReadRange. The usual case is the Log_Buffer of a Trend Log
-object.
+or a Trend Log Multiple object.
 
 ## Read the whole list
 
@@ -49,8 +49,16 @@ ReadRangeResult sinceMidnight = client.readRange(device, log,
 ## Interpret the items
 
 `itemData()` gives the decoded elements in the order of the device. The client does not split them into items: one
-log record is several tagged elements, and some are optional. Your code knows the property, so it splits the
-elements into records. `itemCount()` is the number of items that the device declared.
+log record is several tagged elements, and some are optional. Give the elements to the type of the property:
+
+```java
+List<LogRecord> records = Datatypes.listOf(LogRecord.TYPE).decode(new BACnetValue.ValueList(r.itemData()));
+```
+
+For a Trend Log Multiple, use `LogMultipleRecord`. Its record has one value for each logged property.
+`decode` throws `BACnetProtocolException` when the elements are not log records.
+
+`itemCount()` is the number of items that the device declared.
 
 The result flags are `firstItem()`, `lastItem()` and `moreItems()`.
 

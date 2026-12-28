@@ -22,7 +22,7 @@ authentication (see [Connect over BACnet/SC](../how-to/use-secure-connect.md)).
 | Default | Why |
 |---|---|
 | No default bind address | a client must not listen on every interface by accident |
-| Write priority 16 | the lowest priority; a higher priority must be a decision of the application |
+| No write priority of its own | the device then uses 16, the lowest priority; a higher priority must be a decision of the application |
 | Every limit on | a faulty or hostile device cannot use all the memory or threads |
 | Drop when in doubt | a malformed or unexpected datagram is dropped, not answered |
 | Event notifications accepted only while subscribed | the client does not acknowledge alarms that nobody receives |

@@ -5,7 +5,7 @@ Package `com.monindo.protocol.bacnet.client`, module `com.monindo.protocol.bacne
 `com.monindo.protocol.bacnet`.
 
 Every operation that returns a `CompletionStage` is asynchronous. The stage completes once, on the callback
-executor (on a library fallback thread when the executor refuses it), within APDU timeout × (retries + 1), plus the segment timeout for a segmented answer. A failed stage holds
+executor (on a library fallback thread when the executor refuses it), within APDU timeout × (retries + 1), plus at most four segment timeouts for each next segment of a segmented answer. A failed stage holds
 a [`BACnetException`](exceptions.md). Arguments out of range throw `IllegalArgumentException` at once.
 
 ## Types in the package
@@ -68,7 +68,7 @@ any state --close()--> CLOSED
 | `readProperty(device, object, PropertyIdentifier)` | `CompletionStage<BACnetValue>` | ReadProperty of a whole property |
 | `readPropertyMultiple(device, List<ReadAccessSpecification>)` | `CompletionStage<List<PropertyResult>>` | ReadPropertyMultiple; results in request order, each with a value or an error |
 | `writeProperty(device, object, PropertyReference, BACnetValue, Priority)` | `CompletionStage<Void>` | WriteProperty at a priority |
-| `writeProperty(device, object, PropertyReference, BACnetValue)` | `CompletionStage<Void>` | WriteProperty at the default priority |
+| `writeProperty(device, object, PropertyReference, BACnetValue)` | `CompletionStage<Void>` | WriteProperty without a priority, or at the default priority of the client if it has one |
 | `relinquish(device, object, PropertyIdentifier, Priority)` | `CompletionStage<Void>` | WriteProperty of NULL at the priority; the priority is required |
 | `writePropertyMultiple(device, List<WriteAccessSpecification>)` | `CompletionStage<Void>` | WritePropertyMultiple; failure gives `firstFailedWrite()` |
 | `readRange(device, object, PropertyReference, RangeSpec)` | `CompletionStage<ReadRangeResult>` | ReadRange |

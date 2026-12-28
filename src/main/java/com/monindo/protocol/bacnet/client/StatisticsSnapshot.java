@@ -21,7 +21,8 @@ package com.monindo.protocol.bacnet.client;
  * @param cachedDevices         gauge: devices in the cache
  * @param datagramsReceived     datagrams received
  * @param datagramsSent         datagrams sent
- * @param datagramsDropped      datagrams dropped (malformed, wrong length, own broadcast, rate limit)
+ * @param datagramsDropped      datagrams dropped (malformed, wrong length, own broadcast, rate limit, a confirmed
+ *                             request received in a broadcast)
  * @param unsolicitedResponses  responses matching no transaction
  * @param networkErrors         socket errors
  * @param eventsSuppressed      diagnostic events not delivered because of the per-kind rate limit

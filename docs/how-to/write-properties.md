@@ -17,16 +17,19 @@ client.writeProperty(device, av1, PropertyReference.of(PropertyIdentifier.PRESEN
 Priorities go from 1 (highest) to 16 (lowest). Priority 1 and 2 are for life safety. The library never writes at
 priority 1 by itself.
 
-## Write at the default priority
+## Write without a priority
 
-Without a priority, the client uses its default priority:
+Give no priority for a property that is not commandable, for example a description or the value of an object without a
+Priority_Array:
 
 ```java
 client.writeProperty(device, av1, PropertyReference.of(PropertyIdentifier.DESCRIPTION),
         BACnetValue.CharacterString.of("Zone 3 set point")).toCompletableFuture().join();
 ```
 
-The default is 16. To change it for all writes of a client:
+The request then has no priority. If the property is commandable, the device writes it at priority 16, the lowest.
+
+To send a priority with each write that does not give one, set it for the client:
 
 ```java
 BACnetClient client = BACnetClient.builder()
@@ -36,7 +39,9 @@ BACnetClient client = BACnetClient.builder()
         .build();
 ```
 
-A non-commandable property ignores the priority.
+Most devices ignore the priority for a property that is not commandable. Some devices, for example devices built on
+BACnet4J, refuse the write of such a Present_Value with `property`/`write-access-denied`. Do not set a default priority for
+these devices.
 
 ## Remove a command
 
@@ -65,7 +70,7 @@ client.writePropertyMultiple(device, List.of(
         .toCompletableFuture().join();
 ```
 
-A value without a priority uses the default priority of the client.
+A value without a priority is sent without one, unless the client has a default priority.
 
 ## Find the failed write
 

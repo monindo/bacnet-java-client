@@ -13,10 +13,10 @@
 | `broadcastPort(int)` | the local port, or 47808 when the local port is ephemeral | 1..65535 |
 | `apduTimeout(Duration)` | 3 s | 100 ms..60 s |
 | `retries(int)` | 3 | 0..10 |
-| `segmentTimeout(Duration)` | the APDU timeout | time allowed between two segments |
+| `segmentTimeout(Duration)` | the APDU timeout | 100 ms..60 s; wait for the Segment-ACK of a segmented request. The client waits four times this time for the next segment of an answer |
 | `resolveTimeout(Duration)` | 3 s | wait for the I-Am of a device being resolved |
 | `deviceCacheTtl(Duration)` | 1 h | discovered bindings expire after it |
-| `defaultWritePriority(Priority)` | 16 | 1..16 |
+| `defaultWritePriority(Priority)` | none | 1..16; sent with each write that gives no priority. Without it, the device uses 16 for a commandable property |
 | `limits(ClientLimits)` | `ClientLimits.defaults()` | below |
 | `callbackExecutor(Executor)` | four library daemon threads, queue of 10000 | not shut down by `close()` when supplied; must not run tasks on the calling thread or block in `execute`; when it rejects, completions use a fallback thread and Flow items are dropped |
 | `scheduler(ScheduledExecutorService)` | one library daemon thread | not shut down by `close()` when supplied |

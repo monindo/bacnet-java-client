@@ -1,6 +1,6 @@
 # Compatibility
 
-The third-party BACnet servers that bacnet-java-client 0.2.0 was tested against, on 2026-12-24.
+The third-party BACnet servers that bacnet-java-client 0.2.1 was tested against, on 2026-12-28.
 
 ## Test conditions
 
@@ -9,7 +9,7 @@ The third-party BACnet servers that bacnet-java-client 0.2.0 was tested against,
 - A test is one complete exchange. Its checks look at the result and, where it matters, at the frames on the wire.
 - A test is not counted when the server cannot run it, for example when the server has no Trend Log object.
 
-Result of the run: 856 tests. 826 pass. 30 meet a known deviation of the server, which the notes describe. None fail.
+Result of the run: 856 tests. 827 pass. 29 meet a known deviation of the server, which the notes describe. None fail.
 
 ## Application services
 
@@ -18,24 +18,25 @@ Result of the run: 856 tests. 826 pass. 30 meet a known deviation of the server,
 | bacnet-stack 1.8.0-rc4 | 147 of 147 | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | bacnet-stack 1.8.0-rc4, built with segmentation | 137 of 137 | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | – |
 | bacnet-stack 1.8.0-rc4 on BACnet/SC, through a hub | 112 of 113 | Yes | Partial (1) | Yes | Yes | Yes | Yes | Yes | Yes | – | Yes | – |
-| BACnet4J 7.0.0-SNAPSHOT (2) | 145 of 153 | Yes | Yes | Partial (3) | Yes | Yes | Partial (4) | Yes | Partial (5) | Yes | Partial (6) | Partial (7) |
+| BACnet4J 7.0.0-SNAPSHOT (2) | 146 of 153 | Yes | Yes | Partial (3) | Yes | Yes | Partial (4) | Yes | Partial (5) | Yes | Partial (6) | Partial (7) |
 | sme-bacnet-sim 0.8.1, built on BACpypes3 (8) | 142 of 151 | Yes | Partial (9) | Partial (10) | Yes | Yes | Partial (11) | Yes | Yes | Partial (12) | Yes | – |
 | @bacnet-js/device 0.8.0 | 34 of 39 | Yes | Partial (9) | Yes | Partial (13) | – | – | – | – | Partial (14) | Yes | – |
 
 1. Over BACnet/SC this server announces a maximum APDU of 480 octets and no segmentation. A ReadPropertyMultiple of
    all the Device properties does not fit, so the server aborts it.
 2. BACnet4J is a library, not a server program. It runs through a small test program that uses only its public API.
-   This row is weaker evidence than the others.
+   This row is weaker evidence than the others. For some refused requests, BACnet4J sends its error with service
+   number 127 (0x7F) instead of the number of the request. The client ignores such an answer, so the request ends in
+   a timeout, and the client reports a `SERVICE_MISMATCH` event.
 3. BACnet4J accepts a write to Object_Identifier. For a failed write in WritePropertyMultiple, it reports another
-   error class. One test object of the test program is not writable: that limit is in the test program, not in
-   BACnet4J.
+   error class.
 4. For an AtomicReadFile that starts after the end of the file, BACnet4J reports another error class.
-5. The test server has no warm start, so BACnet4J refuses it. It sends that error with a wrong service number. The
-   client ignores such an answer, sends the request again, and then reports a timeout.
+5. The test server has no warm start, so BACnet4J refuses it. It sends that error with service number 127, so the
+   client sends the request again, and then reports a timeout.
 6. The export to an EDE file leaves the settable field of an input empty. The input has no Priority_Array, and
    BACnet4J answers a read of an element of it with another error code.
 7. BACnet4J refuses a write of one day of a weekly schedule, which the standard allows. For a write of an eighth
-   day, it sends its error with a wrong service number, so the client reports a timeout.
+   day, it sends its error with service number 127, so the client reports a timeout.
 8. The device is behind the virtual router of the simulator, so every request goes through a router.
 9. A ReadProperty of the wildcard Device instance 4194303 gets "unknown object". The server does not answer as
    itself.

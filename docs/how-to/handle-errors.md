@@ -67,8 +67,9 @@ BACnetClient client = BACnetClient.builder()
         .build();
 ```
 
-A request ends at the latest after APDU timeout × (retries + 1), plus the segment timeout for a segmented answer.
-With the defaults, this is 12 seconds. The resolution of an unknown device can add the resolve timeout.
+A request ends at the latest after APDU timeout × (retries + 1). With the defaults, this is 12 seconds. For a
+segmented answer, add at most four segment timeouts for each next segment. The resolution of an unknown device can
+add the resolve timeout.
 
 ## Cancel a request
 

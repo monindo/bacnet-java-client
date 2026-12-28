@@ -3,6 +3,28 @@
 The changes in each released version of this library, the most recent first. Each version also has a release page on
 GitHub, with how to get the files and how to verify them.
 
+## 0.2.1 - 2026-12-28
+
+- A write without a priority is now sent without one. Before, the client sent priority 16, which some devices refuse for
+  an object that is not commandable.
+- For a commandable property, a device uses priority 16 when the write gives none. The effect of such a write does not
+  change.
+- `defaultWritePriority` now has no default. When you set it, the client sends it with each write that gives no priority.
+- Breaking, with bacnet-common 0.2.1: a record of a Trend Log Multiple has one entry for each member, in
+  `LogData.OfLogData.values()`. Before, `value()` gave one entry only.
+- Security: with bacnet-common 0.2.1, a confirmed request that arrives in a broadcast gets no answer. `datagramsDropped`
+  counts it.
+- The client now waits four segment timeouts for the next segment of an answer: 12 seconds by default, before 3 seconds.
+  The answer of a slow device is no longer lost.
+- Security: a burst of negative Segment-ACKs, also from a forged address, no longer ends a segmented request.
+- A ReadPropertyMultiple answer is now read when an object in it has no list of results.
+- On a node that a client and a server share, the server can now also take and answer event notifications.
+- The guide `docs/how-to/read-trend-logs.md` shows how to read a Trend Log Multiple. The guide
+  `docs/how-to/handle-alarms-and-events.md` explains alerts and notification forwarders.
+- On the compatibility page, 827 of 856 tests pass, and 29 meet a known deviation of the server. One more test passes than
+  for version 0.2.0: BACnet4J accepts a write without a priority where it refused priority 16.
+- The issue form now takes anomaly reports only. Send a report of `bacnet probe` by e-mail to dev@monindo.com.
+
 ## 0.2.0 - 2026-12-24
 
 - A request now ends with an error when an unexpected exception occurs while the client prepares it or reads the answer.

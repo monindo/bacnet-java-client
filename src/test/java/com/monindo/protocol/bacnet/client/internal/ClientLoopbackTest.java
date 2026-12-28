@@ -283,11 +283,11 @@ class ClientLoopbackTest {
 
     @Test
     @Requirement({"REQ-WP-006", "SEC-WRITE-001"})
-    void writePropertyUsesPriority16ByDefault() throws Exception {
+    void writePropertySendsAPriorityOnlyWhenOneIsGiven() throws Exception {
         await(client.writeProperty(DEVICE, AV1, PropertyReference.of(PropertyIdentifier.PRESENT_VALUE),
                 new BACnetValue.Real(19f)));
         assertThat(device.get(AV1, PV)).isEqualTo(new BACnetValue.Real(19f));
-        assertThat(device.priorityWritten(AV1, PV)).isEqualTo(16);
+        assertThat(device.priorityWritten(AV1, PV)).as("none in the request: the device uses 16").isZero();
 
         await(client.writeProperty(DEVICE, AV1, PropertyReference.of(PropertyIdentifier.PRESENT_VALUE),
                 new BACnetValue.Real(18f), Priority.of(8)));
@@ -295,6 +295,24 @@ class ClientLoopbackTest {
 
         await(client.relinquish(DEVICE, AV1, PropertyIdentifier.PRESENT_VALUE, Priority.of(8)));
         assertThat(device.get(AV1, PV)).isEqualTo(BACnetValue.Null.INSTANCE);
+    }
+
+    @Test
+    @Requirement("SEC-WRITE-001")
+    void theDefaultPriorityOfTheClientGoesWithAWriteThatGivesNone() throws Exception {
+        PropertyReference pv = PropertyReference.of(PropertyIdentifier.PRESENT_VALUE);
+        try (BACnetClient c = newClient(b -> b.defaultWritePriority(Priority.of(14)))) {
+            c.connect();
+            await(c.writeProperty(DEVICE, AV1, pv, new BACnetValue.Real(19f)));
+            assertThat(device.priorityWritten(AV1, PV)).isEqualTo(14);
+            await(c.writeProperty(DEVICE, AV1, pv, new BACnetValue.Real(19f), Priority.of(8)));
+            assertThat(device.priorityWritten(AV1, PV)).isEqualTo(8);
+            await(c.writePropertyMultiple(DEVICE, List.of(WriteAccessSpecification.of(AI2,
+                    PropertyValue.of(pv, new BACnetValue.Real(2f))), WriteAccessSpecification.of(AV1,
+                    new PropertyValue(pv, new BACnetValue.Real(3f), Priority.of(9))))));
+            assertThat(device.priorityWritten(AI2, PV)).isEqualTo(14);
+            assertThat(device.priorityWritten(AV1, PV)).isEqualTo(9);
+        }
     }
 
     @Test
@@ -306,7 +324,7 @@ class ClientLoopbackTest {
                 WriteAccessSpecification.of(AI2, PropertyValue.of(PropertyReference.of(PropertyIdentifier.PRESENT_VALUE),
                         new BACnetValue.Real(2f))))));
         assertThat(device.get(AI2, PV)).isEqualTo(new BACnetValue.Real(2f));
-        assertThat(device.priorityWritten(AI2, PV)).isEqualTo(16);
+        assertThat(device.priorityWritten(AI2, PV)).as("none in the request").isZero();
 
         assertThatThrownBy(() -> await(client.writePropertyMultiple(DEVICE, List.of(WriteAccessSpecification.of(AV1,
                 PropertyValue.of(PropertyReference.of(PropertyIdentifier.PRIORITY_ARRAY), new BACnetValue.Real(1f)))))))
